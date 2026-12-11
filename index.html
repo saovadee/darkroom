@@ -1,0 +1,873 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Darkroom</title>
+<meta name="claude:search" content="Darkroom is an interactive noir detective gamebook in which you are the hero: 400 numbered sections, dice tests, fights, codewords and an Adventure Sheet kept for you. Read in English, French or Thai, play section by section with autosave, three save slots kept on the player's own device, a save code to continue on another device, and a single-file download to play offline, or read it straight through as a book. It looks like a crime paperback printed under a darkroom safelight, with a film-strip cover and a magnifying loupe. Also called a choose-your-own-adventure, a livre dont vous etes le heros, a Fighting Fantasy style book.">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#0e0908">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<meta name="apple-mobile-web-app-title" content="Darkroom">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@700;800&family=Special+Elite&family=Spectral:ital,wght@0,400;0,600;1,400&family=Trirong:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet">
+<style>
+/* VOICE occasion: a hushed, tense crime paperback; few hues, fine detail
+   IDEA a photographer's darkroom: pages are prints on photo paper under the red safelight, section numbers are frame numbers on a contact sheet
+   PICTURE cover: film strip of the fatal burst (#1188-1190) with a loupe over the pier; in play the page itself is the picture
+   COLOUR fixed night palette: darkroom black #0e0908, safelight red #d8342a, photo-paper white #f5f2ec, ink #1b1715, firework green #4fbf8f for codewords
+   TYPE Big Shoulders Display (titles, numbers) + Spectral (Latin text) + Trirong (Thai) + Special Elite (typewritten case details)
+   LAYOUT laptop: title row with controls, full-width film picture, then blurb; play = paper page + sticky Adventure Sheet; phone: stacked, sheet in a drawer */
+:root{color-scheme:dark;--bg:#0e0908;--bg2:#181110;--panel:#1d1614;--line:#3a2c28;--paper:#f5f2ec;--paper2:#ebe6dd;--ink:#1b1715;--ink2:#5d544e;--red:#d8342a;--red2:#ff5a4a;--green:#4fbf8f;--green2:#2f7d5c;--txt:#efe7e2;--mut:#ad9f98;--sans:"Spectral",Georgia,serif;--disp:"Big Shoulders Display","Trirong",Impact,sans-serif;--type:"Special Elite","Courier New",monospace}
+:root[data-theme=light],:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;background:var(--bg);color:var(--txt)}
+body{font:17px/1.6 var(--sans);overflow-x:clip;background:radial-gradient(120% 60% at 50% -10%,#3a0f0b 0%,#170b09 45%,var(--bg) 75%) fixed,var(--bg)}
+html[lang=th] body{font-family:"Trirong",var(--sans);font-size:17px;line-height:1.85}
+button{font:inherit;color:inherit;cursor:pointer}
+a{color:inherit}
+.top{position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding:8px max(4vw,16px);background:rgba(14,9,8,.92);border-bottom:1px solid var(--line);backdrop-filter:blur(6px)}
+.brand{font:800 24px/1 var(--disp);color:var(--red);letter-spacing:.02em;background:none;border:0;padding:6px 0}
+html[lang=th] .brand{font-family:"Trirong",serif;font-weight:600;font-size:21px}
+.nav{display:flex;gap:4px;flex-wrap:wrap;margin-left:auto}
+.nav button,.seg button{background:none;border:1px solid transparent;border-radius:6px;padding:8px 12px;min-height:40px;color:var(--mut)}
+.nav button:hover,.seg button:hover{color:var(--txt);border-color:var(--line)}
+.nav button[aria-current=true]{color:var(--txt);border-color:var(--line);background:var(--panel)}
+.seg{display:flex;border:1px solid var(--line);border-radius:8px;overflow:hidden}
+.seg button{border-radius:0;min-width:46px}
+.seg button[aria-pressed=true]{background:var(--red);color:#fff}
+button:focus-visible,a:focus-visible,input:focus-visible{outline:2px solid var(--red2);outline-offset:2px}
+.wrap{max-width:1240px;margin:0 auto;padding:0 max(4vw,16px)}
+/* cover */
+.cv-head{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:24px 40px;align-items:end;padding-top:clamp(20px,3vw,40px);padding-bottom:18px}
+.cv-title{margin:0;font:800 clamp(64px,11vw,148px)/.86 var(--disp);color:var(--red);letter-spacing:-.01em;text-shadow:0 0 38px rgba(216,52,42,.35)}
+html[lang=th] .cv-title{font-family:"Trirong",serif;font-weight:600;line-height:1.1;font-size:clamp(56px,9vw,120px)}
+.cv-sub{margin:10px 0 0;font-size:clamp(17px,1.6vw,20px);color:var(--txt);max-width:34em}
+.cv-tag{margin:6px 0 0;color:var(--mut);font-style:italic}
+.cv-ctl{display:grid;gap:10px}
+.btn{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;min-height:50px;padding:12px 18px;border-radius:8px;border:1px solid var(--line);background:var(--panel);text-align:start;font-size:17px}
+.btn:hover{border-color:var(--red)}
+.btn.main{background:var(--red);border-color:var(--red);color:#fff;font-weight:600}
+.btn.main:hover{background:#e8443a}
+.btn small{font:14px var(--type);opacity:.8;white-space:nowrap}
+.btn[disabled]{opacity:.45;cursor:default}
+.cv-pic{position:relative;height:clamp(260px,44vw,540px);margin:0 calc(-1*max(4vw,16px));border-block:1px solid var(--line);overflow:hidden;background:#070505}
+.cv-pic svg,.cv-pic img{position:absolute;inset:0;width:100%;height:100%;display:block}
+.cv-pic img{object-fit:cover;object-position:50% 45%}
+.ill{margin:0 0 18px;border-radius:4px;overflow:hidden;background:#141010;aspect-ratio:16/9;box-shadow:inset 0 0 0 1px rgba(0,0,0,.25)}
+.ill img{width:100%;height:100%;object-fit:cover;display:block}
+.cv-foot{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:24px 40px;padding:26px 0 48px}
+.blurb{margin:0;font-size:18px;max-width:38em}
+.blurb b{color:var(--red2);font-weight:600}
+.found h3{margin:0 0 8px;font:700 22px/1.1 var(--disp);color:var(--txt)}
+html[lang=th] .found h3{font-family:"Trirong",serif}
+.found ul{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:6px}
+.found li{font:14px var(--type);border:1px solid var(--line);border-radius:4px;padding:3px 8px;color:var(--mut)}
+.found li.v{border-color:var(--green);color:var(--green)}
+.found li.d{border-color:#6a2a24;color:#e08a80}
+@media(max-width:760px){.cv-head,.cv-foot{grid-template-columns:minmax(0,1fr)}.cv-pic{height:290px}}
+/* paper page */
+.play{display:grid;grid-template-columns:minmax(0,1fr) 320px;gap:28px;align-items:start;padding-top:24px;padding-bottom:60px}
+.paper{background:var(--paper);color:var(--ink);border-radius:3px;padding:clamp(22px,4vw,52px) clamp(20px,4.5vw,60px) clamp(26px,4vw,48px);box-shadow:0 1px 0 #fff inset,0 18px 40px rgba(0,0,0,.45);position:relative;max-width:780px;width:100%;justify-self:center}
+.paper::before{content:"";position:absolute;left:0;right:0;top:0;height:10px;background:repeating-linear-gradient(90deg,#1b1715 0 14px,transparent 14px 26px);opacity:.08}
+.run{display:flex;justify-content:space-between;gap:12px;font:14px var(--type);color:var(--ink2);border-bottom:1px solid #d8d1c6;padding-bottom:10px;margin-bottom:16px}
+.secno{display:flex;align-items:baseline;gap:14px;margin:0 0 14px}
+.secno b{font:800 clamp(54px,8vw,84px)/.9 var(--disp);color:var(--ink)}
+.secno span{font:14px var(--type);color:var(--red)}
+.paper p{margin:0 0 1em;font-size:18px;line-height:1.65;text-wrap:pretty;hyphens:auto}
+html[lang=th] .paper p{font-size:18.5px;line-height:1.95;hyphens:none}
+.paper p.drop::first-letter{float:left;font:800 3.4em/.82 var(--disp);color:var(--red);padding:.06em .08em 0 0}
+html[lang=th] .paper p.drop::first-letter{float:none;font:inherit;color:inherit;padding:0}
+.cw{font:600 .82em var(--type);letter-spacing:.04em;background:#1b1715;color:#e9fff4;padding:.05em .45em;border-radius:3px;white-space:nowrap}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 18px}
+.chip{font:14px var(--type);padding:4px 9px;border-radius:4px;border:1px solid #cfc6b9;color:var(--ink2);background:var(--paper2)}
+.chip.bad{border-color:#e2a39b;color:#a3241b;background:#fbe9e6}
+.chip.good{border-color:#a9d6c0;color:#1f6b4b;background:#e8f5ee}
+.chips:empty{display:none}
+.choices{list-style:none;margin:22px 0 0;padding:0;border-top:1px solid #d8d1c6}
+.choices li{border-bottom:1px solid #d8d1c6}
+.ch{display:flex;gap:14px;align-items:center;justify-content:space-between;width:100%;min-height:52px;padding:12px 6px;background:none;border:0;text-align:start;color:var(--ink);font-size:17.5px;line-height:1.45}
+.ch:hover:not([disabled]){background:#ece6dc}
+.ch .n{flex:none;font:800 26px/1 var(--disp);color:var(--red);min-width:2.2em;text-align:right}
+.ch[disabled]{color:#9c938b;cursor:not-allowed}
+.ch[disabled] .n{color:#c9bfb6}
+.ch .req{display:block;font:13.5px var(--type);color:#a3241b;margin-top:3px}
+.box{margin:22px 0 0;padding:18px;border:1px solid #d8d1c6;border-radius:6px;background:var(--paper2)}
+.box h4{margin:0 0 6px;font:700 22px/1.1 var(--disp);color:var(--ink)}
+html[lang=th] .box h4,html[lang=th] .end h3{font-family:"Trirong",serif}
+.box p{font-size:16.5px!important;margin:0 0 10px!important}
+.dice{display:flex;gap:10px;align-items:center;margin:10px 0}
+.die{width:48px;height:48px;border-radius:9px;background:#fff;border:2px solid var(--ink);display:grid;grid-template:repeat(3,1fr)/repeat(3,1fr);padding:6px}
+.die i{width:8px;height:8px;border-radius:50%;background:var(--ink);place-self:center;visibility:hidden}
+.die i.on{visibility:visible}
+.die.roll{animation:shake .45s ease}
+@keyframes shake{0%{transform:rotate(0)}30%{transform:rotate(-14deg) translateY(-6px)}60%{transform:rotate(10deg)}100%{transform:rotate(0)}}
+@media(prefers-reduced-motion:reduce){.die.roll{animation:none}.fw{animation:none!important}}
+.res{font:15px var(--type)}
+.res.ok{color:#1f6b4b}.res.ko{color:#a3241b}
+.go{display:inline-flex;align-items:center;gap:10px;min-height:48px;padding:10px 18px;border-radius:6px;border:0;background:var(--ink);color:#fff;font-size:16.5px;margin:6px 8px 0 0}
+.go:hover{background:var(--red)}
+.go.alt{background:none;border:1px solid var(--ink);color:var(--ink)}
+.go.alt:hover{background:#ece6dc}
+.go[disabled]{opacity:.4;cursor:default}
+.foes{display:grid;gap:8px;margin:8px 0 12px}
+.foe{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:12px;align-items:center;font-size:16px;padding:8px 10px;background:#fff;border:1px solid #d8d1c6;border-radius:4px}
+.foe.cur{border-color:var(--red)}
+.foe.dn{opacity:.45;text-decoration:line-through}
+.foe span{font:14px var(--type);white-space:nowrap}
+.log{max-height:170px;overflow:auto;font:14px/1.5 var(--type);color:var(--ink2);background:#fff;border:1px solid #d8d1c6;border-radius:4px;padding:8px 10px;margin:0 0 10px}
+.log div.w{color:#1f6b4b}.log div.l{color:#a3241b}
+.end{margin:26px 0 0;text-align:center;padding:22px 12px;border-top:1px solid #d8d1c6}
+.stamp{display:inline-block;font:800 clamp(30px,5vw,44px)/1 var(--disp);color:var(--red);border:4px solid var(--red);padding:8px 18px;transform:rotate(-4deg);border-radius:6px;letter-spacing:.03em}
+html[lang=th] .stamp{font-family:"Trirong",serif;font-weight:600}
+.stamp.v{color:var(--green2);border-color:var(--green2)}
+.stamp.p{color:var(--ink);border-color:var(--ink)}
+.end h3{font:700 26px/1.15 var(--disp);margin:16px 0 4px;color:var(--ink)}
+.end .acts{display:flex;justify-content:center;flex-wrap:wrap;margin-top:12px}
+.tools{display:flex;gap:8px;flex-wrap:wrap;margin-top:26px;padding-top:14px;border-top:1px dashed #cfc6b9}
+.tools button{background:none;border:1px solid #cfc6b9;border-radius:6px;padding:8px 12px;min-height:42px;color:var(--ink2);font-size:15px}
+.tools button:hover{border-color:var(--ink);color:var(--ink)}
+/* sheet */
+.sheet{position:sticky;top:76px;background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:18px;font-size:15.5px}
+.sheet h2{margin:0 0 12px;font:700 24px/1 var(--disp);color:var(--txt)}
+html[lang=th] .sheet h2{font-family:"Trirong",serif;font-size:21px}
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-bottom:14px}
+.st{background:var(--bg2);border:1px solid var(--line);border-radius:6px;padding:8px 6px;text-align:center}
+.st b{display:block;font:800 30px/1 var(--disp);color:var(--txt)}
+.st b small{font-size:15px;color:var(--mut);font-weight:700}
+.st span{font-size:13px;color:var(--mut);display:block;margin-top:4px}
+.heat{margin:0 0 14px}
+.heat .hl{display:flex;justify-content:space-between;font-size:14px;color:var(--mut);margin-bottom:5px}
+.heat .hl b{color:var(--red2);font-weight:600}
+.hbar{display:grid;grid-template-columns:repeat(12,1fr);gap:3px}
+.hbar i{height:12px;border-radius:2px;background:#2c2220}
+.hbar i.on{background:var(--red)}
+.hbar i.on.hot{background:var(--red2);box-shadow:0 0 8px rgba(255,90,74,.6)}
+.row{display:flex;justify-content:space-between;gap:8px;padding:7px 0;border-top:1px solid var(--line)}
+.row b{font:15px var(--type);white-space:nowrap}
+.sheet h3{margin:12px 0 6px;font-size:14px;color:var(--mut);font-weight:600}
+.sheet ul{list-style:none;margin:0;padding:0}
+.items li{padding:4px 0;border-bottom:1px dotted var(--line)}
+.codes{display:flex;flex-wrap:wrap;gap:5px}
+.codes li{font:13.5px var(--type);padding:3px 7px;border-radius:3px;border:1px solid var(--green2);color:var(--green)}
+.codes li.neg{border-color:#7a2d26;color:#ff8a7c}
+.empty{color:var(--mut);font-style:italic;font-size:14px}
+.mbar{display:none}
+@media(max-width:640px){
+ .top{gap:6px 10px;padding:6px 14px}
+ .brand{font-size:21px}
+ .nav{order:3;width:100%;margin-left:0;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;gap:2px}
+ .nav::-webkit-scrollbar{display:none}
+ .nav button{flex:none;padding:5px 10px;min-height:36px;white-space:nowrap;font-size:15px}
+ .seg{margin-left:auto}
+ .seg button{min-width:40px;min-height:36px;padding:5px 8px}
+}
+@media(max-width:900px){
+ .play{grid-template-columns:minmax(0,1fr);padding-bottom:90px}
+ .sheet{position:fixed;left:0;right:0;bottom:0;top:auto;max-height:78svh;overflow:auto;border-radius:14px 14px 0 0;z-index:30;transform:translateY(105%);transition:transform .25s ease}
+ .sheet.open{transform:none}
+ .mbar{display:flex;position:fixed;left:0;right:0;bottom:0;z-index:25;background:rgba(24,17,16,.97);border-top:1px solid var(--line);padding:8px max(4vw,12px) calc(8px + env(safe-area-inset-bottom,0px));gap:8px;align-items:center;justify-content:space-between}
+ .mbar span{display:flex;flex-direction:column;align-items:center;min-width:0;flex:1;font:10px/1.2 var(--type);letter-spacing:0;color:var(--mut);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+ .mbar b{color:var(--txt);font:800 21px/1.05 var(--disp)}
+ .mbar button{flex:none}
+ .mbar button{min-height:42px;border:1px solid var(--line);background:var(--panel);border-radius:6px;padding:6px 12px;font-size:15px}
+}
+.cv-credit{font:15px/1.4 var(--type);color:var(--mut);letter-spacing:.03em;margin:14px 0 0}
+.stat{margin:0 0 10px;font:14px var(--type)}
+.st{color:var(--ink2)}
+.st.ok{color:#2f7d5c}
+.st.bad{color:#a3271d;font-weight:700}
+.sheet .stat{margin-top:14px}
+.sheet .st{color:var(--mut)}
+.sheet .st.ok{color:var(--green)}
+.sheet .st.bad{color:var(--red2)}
+.slot.cur b{color:#2f7d5c}
+.btn[disabled]{opacity:.6;cursor:default}
+/* saves */
+.sv h3{font:800 26px/1.1 var(--disp);margin:26px 0 6px;color:var(--ink)}
+html[lang=th] .sv h3{font-family:"Trirong",serif;font-weight:600}
+.sv h3:first-child{margin-top:0}
+.sv .note{font-size:15.5px;color:var(--ink2);margin:0 0 12px}
+.sv .warnp{color:#a3271d}
+.slot{display:flex;justify-content:space-between;align-items:center;gap:10px 14px;flex-wrap:wrap;padding:12px 0;border-top:1px dashed #cfc6b9}
+.slot>div:first-child{display:flex;flex-direction:column;min-width:0}
+.slot b{font-weight:600;color:var(--ink)}
+.slot span{font:14px var(--type);color:var(--ink2)}
+.sbs{display:flex;gap:8px;flex-wrap:wrap}
+.sb{background:var(--ink);color:#f3efe6;border:1px solid var(--ink);border-radius:6px;padding:8px 14px;min-height:44px;font-size:15px;cursor:pointer}
+.sb.alt{background:none;color:var(--ink)}
+.sb.warn{background:#a3271d;border-color:#a3271d;color:#fff}
+.sb.file{display:inline-flex;align-items:center;position:relative;overflow:hidden}
+.sb.file input{position:absolute;inset:0;opacity:0;cursor:pointer}
+.code{font:700 clamp(17px,4.6vw,24px)/1.5 var(--type);letter-spacing:.06em;background:#fffdf8;border:1px solid #cfc6b9;border-radius:8px;padding:14px 16px;margin:0 0 10px;word-break:break-word;user-select:all;color:var(--ink)}
+.sv textarea{width:100%;font:600 18px/1.4 var(--type);letter-spacing:.05em;text-transform:uppercase;border:1px solid #cfc6b9;border-radius:8px;padding:12px;background:#fffdf8;color:var(--ink);margin-bottom:10px;resize:vertical}
+.toast{position:fixed;left:50%;bottom:calc(84px + env(safe-area-inset-bottom,0px));transform:translate(-50%,20px);opacity:0;pointer-events:none;z-index:60;max-width:min(560px,92vw);background:#f3efe6;color:#1d1715;border-radius:10px;padding:12px 16px;box-shadow:0 10px 30px rgba(0,0,0,.45);display:flex;gap:10px;align-items:center;flex-wrap:wrap;font-size:15.5px;transition:opacity .2s,transform .2s}
+.toast.on{opacity:1;transform:translate(-50%,0);pointer-events:auto}
+.toast button{background:#1d1715;color:#f3efe6;border:0;border-radius:6px;padding:8px 12px;min-height:40px}
+.toast button.alt{background:none;color:#1d1715;border:1px solid #1d1715}
+/* create & rules & book */
+.mid{max-width:820px;margin:0 auto;padding:28px max(4vw,16px) 70px}
+.mid h1{font:800 clamp(40px,6vw,60px)/1 var(--disp);color:var(--red);margin:0 0 14px}
+html[lang=th] .mid h1{font-family:"Trirong",serif;font-weight:600;line-height:1.25}
+.mid .paper{max-width:none}
+.roll3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:14px 0}
+.roll3 div{background:#fff;border:1px solid #d8d1c6;border-radius:6px;padding:12px;text-align:center}
+.roll3 b{display:block;font:800 46px/1 var(--disp)}
+.roll3 span{font-size:15px;color:var(--ink2)}
+.roll3 small{display:block;font:13px var(--type);color:var(--ink2);margin-top:4px}
+.rules p{font-size:17px!important}
+.rules h3{font:700 24px/1.1 var(--disp);margin:22px 0 6px;color:var(--ink)}
+html[lang=th] .rules h3{font-family:"Trirong",serif}
+.bookbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:0 0 16px}
+.bookbar input{width:110px;min-height:44px;font-size:16px;padding:6px 10px;border-radius:6px;border:1px solid var(--line);background:var(--bg2);color:var(--txt)}
+.bookbar button{min-height:44px;border:1px solid var(--line);background:var(--panel);border-radius:6px;padding:6px 14px}
+.bookbar .pg{font:14px var(--type);color:var(--mut);margin-left:auto}
+.bsec{padding:20px 0 14px;border-bottom:1px solid #d8d1c6}
+.bsec:target,.bsec.hl{background:linear-gradient(90deg,rgba(216,52,42,.08),transparent)}
+.bsec h2{margin:0 0 8px;font:800 40px/1 var(--disp);color:var(--ink);text-align:center}
+.bsec .ins{font-size:17px;margin:0 0 .7em}
+.bsec .ins a{font:800 21px/1 var(--disp);color:var(--red);text-decoration:none;border-bottom:2px solid transparent}
+.bsec .ins a:hover{border-color:var(--red)}
+.bsec .fin{text-align:center;font:600 15px var(--type);color:var(--red);margin-top:8px}
+.ftable{border-collapse:collapse;margin:6px 0 10px;font-size:15.5px}
+.ftable td{padding:4px 12px 4px 0}
+.ftable td+td{font-family:var(--type);white-space:nowrap}
+.load{padding:80px 16px;text-align:center;font:16px var(--type);color:var(--mut)}
+.load b{display:block;font:800 40px/1 var(--disp);color:var(--red);margin-bottom:10px}
+.dead{position:fixed;inset:0;z-index:40;background:rgba(10,4,3,.86);display:grid;place-items:center;padding:20px}
+.dead .paper{max-width:520px;text-align:center}
+.fw{animation:fw 3.6s ease-in-out infinite}
+@keyframes fw{0%,100%{opacity:.95}50%{opacity:.55}}
+</style>
+</head>
+<body>
+<header class="top">
+  <button class="brand" id="brand" type="button">DARKROOM</button>
+  <nav class="nav" id="nav"></nav>
+  <claude-share></claude-share>
+  <div class="seg" id="langs" role="group" aria-label="Language">
+    <button type="button" data-l="en">EN</button><button type="button" data-l="fr">FR</button><button type="button" data-l="th">ไทย</button>
+  </div>
+</header>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<main id="app"><div class="load"><b>DARKROOM</b>Developing…</div></main>
+<div id="over"></div>
+<script>
+{
+const T = {
+ en:{title:"Darkroom",sub:"A Bangkok noir in which YOU are the hero.",tag:"Four days. One photograph. Every camera in Bangkok is looking for you.",
+  blurb:"At <b>23:47</b>, during the fireworks, your shutter caught what no one was meant to see. At two in the morning, zooming into frame <b>#1189</b>, you find it: a woman in green silk on a dark pier, two men, a gold ring, and a powerful man watching from the terrace above. By dawn she is “an accident”. By noon, the murderer is you. YOU are Adi, a Bangkok event photographer. 400 sections. One true ending.",
+  newg:"Begin a new investigation",cont:"Continue",contsec:"section",book:"Read as a book",rules:"How to play",cover:"Cover",play:"Play",
+  sheet:"Adventure Sheet",nerve:"NERVE",stamina:"STAMINA",luck:"LUCK",heat:"HEAT",money:"Money",baht:"baht",items:"Equipment",codes:"Codewords",none:"Nothing",visited:"Sections read",found:"Endings found",nofound:"No endings found yet. The river is patient.",
+  create:"Roll your Adventure Sheet",createp:"Three dice decide who you are tonight: steady hands, a body that can take a beating, and luck. You may roll again until you are content.",reroll:"Roll again",prologueBtn:"Read the prologue",prologue:"Prologue",start:"Turn to section 1",
+  turn:(t,n)=>t+", turn to <b class=n2>"+n+"</b>.",chN:n=>n,
+  testN:"Test your Nerve",testL:"Test your Luck",modp:m=>m>0?" (add "+m+" to the dice)":" (subtract "+(-m)+" from the dice)",
+  rule2:(k,v)=>"Roll two dice. Equal to or under your "+k+" ("+v+") and you succeed.",
+  ok:"Success",ko:"Failure",lucky:"You are Lucky",unlucky:"You are Unlucky",rollb:"Roll the dice",go:n=>"Turn to "+n,
+  roll1:"Roll one die",roll2:"Roll two dice",rolled:v=>"You rolled "+v,
+  fight:"Confrontation",att:"Attack round",flee:"Flee (−2 STAMINA)",you:"You",
+  rw:(n)=>"You win the round: "+n+" loses 2 STAMINA.",rl:"You lose the round: −2 STAMINA.",rt:"Stalemate. Nobody gives an inch.",
+  as:(a,b)=>"Your Attack Strength "+a+" against "+b,fwin:"You have won.",flose:"You have lost.",needr:n=>"You only need to win "+n+" Attack Round"+(n>1?"s":"")+".",fleeafter:n=>"You may flee after round "+n+".",
+  death:"Case closed",partial:"The end",victory:"The end",endline:"Your adventure ends here.",zero:"Your STAMINA has fallen to zero.",
+  restart:"Start again",undo:"Go back one step",tocover:"Cover",act:"Act",loading:"Developing…",
+  gained:"Gained",lost:"Lost",cwg:"Codeword",cwl:"Codeword lost",req:"Requires",without:"without",of:(n)=>n+" of",
+  goto:"Go to section",prev:"Previous",next:"Next",page:(a,b)=>"Sections "+a+"–"+b,frontm:"Rules & prologue",
+  bt:{nerve:"Test your Nerve.",luck:"Test your Luck.",ok:"If you succeed",ko:"If you fail",lk:"If you are Lucky",ul:"If you are Unlucky",r1:"Roll one die.",r2:"Roll two dice.",rr:(a,b)=>a===b?"If you roll "+a:"If you roll "+a+"–"+b,win:"If you win",lose:"If you lose",flee:n=>"After "+n+" Attack Rounds you may flee (lose 2 STAMINA)",rounds:n=>"You only need to win "+n+" Attack Rounds."},
+  heatL:["Cold","Watched","Hunted","Cornered"],resume:"Saved progress",
+  rulesH:[["You are Adi","You are Adi, a freelance event photographer in Bangkok. This book is not read from the first page to the last: each numbered section ends with choices that send you to another section. Your decisions, and the dice, decide whether you survive, and whether the truth comes out."],
+   ["Your Adventure Sheet","NERVE (one die + 6) is your composure and skill. STAMINA (two dice + 12) is your health: if it falls to 0, your adventure ends. LUCK (one die + 6). These three can never rise above their starting values. HEAT starts at 0 and measures how close your hunters are: keep it low. You begin with 1,500 baht, your camera (memory card B inside), your smartphone, your laptop (memory card A in the reader) and a flashgun."],
+   ["Tests","Test your Nerve: roll two dice; if the total is equal to or less than your NERVE, you succeed. Test your Luck: the same against LUCK; then lose 1 LUCK point, whatever the result."],
+   ["Confrontations","Each Attack Round, roll two dice and add your NERVE, then do the same for your opponent. The higher Attack Strength wounds the other: −2 STAMINA. Opponents are fought one after another. Fleeing, when it is allowed, costs 2 STAMINA."],
+   ["Codewords","Codewords record what you know and whom you can trust. Some paths open only to a reader who carries the right codeword or object."],
+   ["This edition","The dice and your Adventure Sheet are kept for you, and your progress is saved in this browser. The go-back button is the finger you keep between the pages. There is one true ending. Many paths lead to the river."]]},
+ fr:{title:"Chambre noire",sub:"Un roman noir à Bangkok dont VOUS êtes le héros.",tag:"Quatre jours. Une photo. Toutes les caméras de Bangkok vous cherchent.",
+  blurb:"À <b>23 h 47</b>, pendant le feu d'artifice, votre obturateur a saisi ce que personne ne devait voir. À deux heures du matin, en zoomant sur l'image <b>n° 1189</b>, vous la découvrez : une femme en soie verte sur un ponton obscur, deux hommes, une chevalière en or, et un homme puissant qui regarde depuis la terrasse. À l'aube, elle n'est plus qu'« un accident ». À midi, l'assassin, c'est vous. VOUS êtes Adi, photographe événementiel à Bangkok. 400 paragraphes. Une seule vraie fin.",
+  newg:"Commencer une nouvelle enquête",cont:"Reprendre",contsec:"paragraphe",book:"Lire comme un livre",rules:"Règles du jeu",cover:"Couverture",play:"Jouer",
+  sheet:"Feuille d'Aventure",nerve:"SANG-FROID",stamina:"ENDURANCE",luck:"CHANCE",heat:"TRAQUE",money:"Argent",baht:"bahts",items:"Équipement",codes:"Mots-codes",none:"Rien",visited:"Paragraphes lus",found:"Fins découvertes",nofound:"Aucune fin découverte pour l'instant. Le fleuve est patient.",
+  create:"Tirez votre Feuille d'Aventure",createp:"Trois jets de dés décident de qui vous êtes cette nuit : des mains sûres, un corps capable d'encaisser, et de la chance. Vous pouvez relancer jusqu'à être satisfait.",reroll:"Relancer",prologueBtn:"Lire le prologue",prologue:"Prologue",start:"Rendez-vous au 1",
+  turn:(t,n)=>t+", rendez-vous au <b class=n2>"+n+"</b>.",chN:n=>n,
+  testN:"Tentez votre Sang-froid",testL:"Tentez votre Chance",modp:m=>m>0?" (ajoutez "+m+" au résultat des dés)":" (retranchez "+(-m)+" du résultat des dés)",
+  rule2:(k,v)=>"Lancez deux dés. Si le total est inférieur ou égal à votre "+k+" ("+v+"), vous réussissez.",
+  ok:"Réussite",ko:"Échec",lucky:"Vous êtes Chanceux",unlucky:"Vous êtes Malchanceux",rollb:"Lancer les dés",go:n=>"Rendez-vous au "+n,
+  roll1:"Lancez un dé",roll2:"Lancez deux dés",rolled:v=>"Vous obtenez "+v,
+  fight:"Affrontement",att:"Assaut",flee:"Fuir (−2 ENDURANCE)",you:"Vous",
+  rw:(n)=>"Vous remportez l'assaut : "+n+" perd 2 points d'ENDURANCE.",rl:"Vous perdez l'assaut : −2 ENDURANCE.",rt:"Égalité. Personne ne cède.",
+  as:(a,b)=>"Votre Force d'Attaque "+a+" contre "+b,fwin:"Vous l'avez emporté.",flose:"Vous avez perdu.",needr:n=>"Il vous suffit de remporter "+n+" assaut"+(n>1?"s":"")+".",fleeafter:n=>"Vous pouvez fuir après l'assaut "+n+".",
+  death:"Affaire classée",partial:"Fin",victory:"Fin",endline:"Votre aventure s'arrête ici.",zero:"Votre ENDURANCE est tombée à zéro.",
+  restart:"Recommencer",undo:"Revenir d'un pas",tocover:"Couverture",act:"Acte",loading:"Révélation en cours…",
+  gained:"Obtenu",lost:"Perdu",cwg:"Mot-code",cwl:"Mot-code perdu",req:"Nécessite",without:"sans",of:(n)=>n+" parmi",
+  goto:"Aller au paragraphe",prev:"Précédent",next:"Suivant",page:(a,b)=>"Paragraphes "+a+" à "+b,frontm:"Règles et prologue",
+  bt:{nerve:"Tentez votre Sang-froid.",luck:"Tentez votre Chance.",ok:"Si vous réussissez",ko:"Si vous échouez",lk:"Si vous êtes Chanceux",ul:"Si vous êtes Malchanceux",r1:"Lancez un dé.",r2:"Lancez deux dés.",rr:(a,b)=>a===b?"Si vous obtenez "+a:"Si vous obtenez de "+a+" à "+b,win:"Si vous êtes vainqueur",lose:"Si vous êtes vaincu",flee:n=>"Après "+n+" assauts, vous pouvez prendre la fuite (perdez 2 points d'ENDURANCE)",rounds:n=>"Il vous suffit de remporter "+n+" assauts."},
+  heatL:["Froid","Surveillé","Traqué","Acculé"],resume:"Partie sauvegardée",
+  rulesH:[["Vous êtes Adi","Vous êtes Adi, photographe événementiel indépendant à Bangkok. Ce livre ne se lit pas de la première à la dernière page : chaque paragraphe numéroté se termine par des choix qui vous envoient vers un autre paragraphe. Vos décisions, et les dés, détermineront si vous survivez, et si la vérité éclate."],
+   ["Votre Feuille d'Aventure","Le SANG-FROID (un dé + 6) mesure votre maîtrise et votre adresse. L'ENDURANCE (deux dés + 12) est votre santé : si elle tombe à 0, votre aventure s'arrête. La CHANCE (un dé + 6). Ces trois totaux ne peuvent jamais dépasser leur valeur de départ. La TRAQUE commence à 0 et mesure à quel point vos poursuivants sont proches : gardez-la basse. Vous commencez avec 1 500 bahts, votre appareil photo (carte mémoire B à l'intérieur), votre smartphone, votre ordinateur portable (carte mémoire A dans le lecteur) et un flash cobra."],
+   ["Les épreuves","Tentez votre Sang-froid : lancez deux dés ; si le total est inférieur ou égal à votre SANG-FROID, vous réussissez. Tentez votre Chance : de même contre la CHANCE ; retranchez ensuite 1 point de CHANCE, quel que soit le résultat."],
+   ["Les affrontements","À chaque assaut, lancez deux dés et ajoutez votre SANG-FROID, puis faites de même pour l'adversaire. La plus forte Force d'Attaque blesse l'autre : −2 ENDURANCE. Les adversaires se combattent l'un après l'autre. Fuir, quand c'est permis, coûte 2 points d'ENDURANCE."],
+   ["Les mots-codes","Les mots-codes gardent la trace de ce que vous savez et de ceux en qui vous pouvez avoir confiance. Certains chemins ne s'ouvrent qu'à qui possède le bon mot-code ou le bon objet."],
+   ["Cette édition","Les dés et votre Feuille d'Aventure sont tenus pour vous, et votre progression est sauvegardée dans ce navigateur. Le bouton de retour, c'est le doigt que l'on glisse entre les pages. Il n'existe qu'une seule vraie fin. Beaucoup de chemins mènent au fleuve."]]},
+ th:{title:"ห้องมืด",sub:"นิยายสืบสวนแนวนัวร์แห่งกรุงเทพฯ ที่คุณคือตัวเอก",tag:"สี่วัน ภาพถ่ายหนึ่งภาพ และทุกกล้องในกรุงเทพฯ กำลังตามหาคุณ",
+  blurb:"เวลา <b>23:47 น.</b> ระหว่างการจุดพลุ ชัตเตอร์ของคุณบันทึกสิ่งที่ไม่ควรมีใครได้เห็น ตีสอง ขณะซูมเข้าไปในภาพหมายเลข <b>1189</b> คุณก็พบมัน หญิงสาวในชุดผ้าไหมสีเขียวบนท่าเรือที่มืดมิด ชายสองคน แหวนทองคำ และชายผู้ทรงอิทธิพลที่ยืนมองลงมาจากระเบียงเบื้องบน พอรุ่งสาง การตายของเธอกลายเป็น “อุบัติเหตุ” พอเที่ยงวัน ฆาตกรก็กลายเป็นคุณ คุณคือ อาดิ ช่างภาพงานอีเวนต์แห่งกรุงเทพฯ 400 ตอน กับฉากจบที่แท้จริงเพียงหนึ่งเดียว",
+  newg:"เริ่มคดีใหม่",cont:"เล่นต่อ",contsec:"ตอนที่",book:"อ่านแบบหนังสือ",rules:"วิธีเล่น",cover:"หน้าปก",play:"เล่น",
+  sheet:"บันทึกการผจญภัย",nerve:"สติ",stamina:"พลังกาย",luck:"โชค",heat:"แรงไล่ล่า",money:"เงิน",baht:"บาท",items:"สิ่งของ",codes:"รหัสลับ",none:"ไม่มี",visited:"ตอนที่อ่านแล้ว",found:"ฉากจบที่ค้นพบ",nofound:"ยังไม่พบฉากจบใด แม่น้ำยังรออยู่อย่างอดทน",
+  create:"ทอยลูกเต๋าสร้างบันทึกการผจญภัย",createp:"ลูกเต๋าสามชุดจะกำหนดว่าคืนนี้คุณเป็นใคร มือที่นิ่ง ร่างกายที่ทนต่อการถูกทำร้าย และโชค คุณทอยใหม่ได้จนกว่าจะพอใจ",reroll:"ทอยใหม่",prologueBtn:"อ่านบทนำ",prologue:"บทนำ",start:"ไปที่ตอน 1",
+  turn:(t,n)=>t+" ไปที่ตอน <b class=n2>"+n+"</b>",chN:n=>n,
+  testN:"ทดสอบสติ",testL:"ทดสอบโชค",modp:m=>m>0?" (บวกเพิ่ม "+m+" แต้มในผลทอย)":" (ลบ "+(-m)+" แต้มจากผลทอย)",
+  rule2:(k,v)=>"ทอยลูกเต๋าสองลูก หากผลรวมน้อยกว่าหรือเท่ากับค่า"+k+"ของคุณ ("+v+") ถือว่าผ่าน",
+  ok:"ผ่าน",ko:"ไม่ผ่าน",lucky:"คุณโชคดี",unlucky:"คุณโชคร้าย",rollb:"ทอยลูกเต๋า",go:n=>"ไปที่ตอน "+n,
+  roll1:"ทอยลูกเต๋าหนึ่งลูก",roll2:"ทอยลูกเต๋าสองลูก",rolled:v=>"คุณทอยได้ "+v,
+  fight:"การปะทะ",att:"จู่โจม",flee:"หนี (พลังกาย −2)",you:"คุณ",
+  rw:(n)=>"คุณชนะในยกนี้ "+n+" เสียพลังกาย 2 แต้ม",rl:"คุณแพ้ในยกนี้ พลังกาย −2",rt:"เสมอ ไม่มีใครยอมใคร",
+  as:(a,b)=>"พลังจู่โจมของคุณ "+a+" ต่อ "+b,fwin:"คุณเป็นฝ่ายชนะ",flose:"คุณเป็นฝ่ายแพ้",needr:n=>"คุณต้องชนะเพียง "+n+" ยกเท่านั้น",fleeafter:n=>"คุณหนีได้หลังยกที่ "+n,
+  death:"ปิดคดี",partial:"จบ",victory:"อวสาน",endline:"การผจญภัยของคุณจบลงที่นี่",zero:"พลังกายของคุณลดลงเหลือศูนย์",
+  restart:"เริ่มใหม่",undo:"ย้อนกลับหนึ่งก้าว",tocover:"หน้าปก",act:"องก์",loading:"กำลังล้างฟิล์ม…",
+  gained:"ได้รับ",lost:"เสีย",cwg:"รหัสลับ",cwl:"เสียรหัสลับ",req:"ต้องมี",without:"ต้องไม่มี",of:(n)=>n+" อย่างจาก",
+  goto:"ไปที่ตอน",prev:"ก่อนหน้า",next:"ถัดไป",page:(a,b)=>"ตอนที่ "+a+"–"+b,frontm:"กติกาและบทนำ",
+  bt:{nerve:"ทดสอบสติ",luck:"ทดสอบโชค",ok:"หากผ่าน",ko:"หากไม่ผ่าน",lk:"หากคุณโชคดี",ul:"หากคุณโชคร้าย",r1:"ทอยลูกเต๋าหนึ่งลูก",r2:"ทอยลูกเต๋าสองลูก",rr:(a,b)=>a===b?"หากทอยได้ "+a:"หากทอยได้ "+a+"–"+b,win:"หากคุณชนะ",lose:"หากคุณแพ้",flee:n=>"หลังจาก "+n+" ยก คุณหนีได้ (เสียพลังกาย 2 แต้ม)",rounds:n=>"คุณต้องชนะเพียง "+n+" ยกเท่านั้น"},
+  heatL:["เงียบสงบ","ถูกจับตา","ถูกล่า","จนมุม"],resume:"บันทึกความคืบหน้าแล้ว",
+  rulesH:[["คุณคืออาดิ","คุณคือ อาดิ ช่างภาพงานอีเวนต์อิสระในกรุงเทพฯ หนังสือเล่มนี้ไม่ได้อ่านเรียงจากหน้าแรกไปจนหน้าสุดท้าย แต่ละตอนที่มีหมายเลขกำกับจะจบลงด้วยทางเลือกที่พาคุณไปยังตอนอื่น การตัดสินใจของคุณและลูกเต๋าจะเป็นตัวกำหนดว่าคุณจะรอดชีวิตหรือไม่ และความจริงจะถูกเปิดเผยหรือเปล่า"],
+   ["บันทึกการผจญภัย","สติ (ลูกเต๋าหนึ่งลูก + 6) คือความนิ่งและไหวพริบของคุณ พลังกาย (ลูกเต๋าสองลูก + 12) คือสุขภาพ หากลดลงถึง 0 การผจญภัยของคุณจะจบลง โชค (ลูกเต๋าหนึ่งลูก + 6) ค่าทั้งสามนี้จะไม่มีวันสูงเกินค่าเริ่มต้น แรงไล่ล่าเริ่มที่ 0 และบอกว่าผู้ไล่ล่าเข้าใกล้คุณมากแค่ไหน จงรักษาให้ต่ำไว้ คุณเริ่มต้นด้วยเงิน 1,500 บาท กล้องของคุณ (มีการ์ดหน่วยความจำ B อยู่ข้างใน) สมาร์ตโฟน แล็ปท็อป (มีการ์ด A เสียบอยู่ในเครื่องอ่าน) และแฟลชหัวค้อน"],
+   ["การทดสอบ","ทดสอบสติ: ทอยลูกเต๋าสองลูก หากผลรวมน้อยกว่าหรือเท่ากับค่าสติ ถือว่าผ่าน ทดสอบโชค: ทำแบบเดียวกันโดยเทียบกับค่าโชค จากนั้นลดโชคลง 1 แต้มไม่ว่าผลจะออกมาอย่างไร"],
+   ["การปะทะ","ในแต่ละยก ทอยลูกเต๋าสองลูกแล้วบวกค่าสติของคุณ จากนั้นทำแบบเดียวกันให้คู่ต่อสู้ ฝ่ายที่มีพลังจู่โจมสูงกว่าจะทำให้อีกฝ่ายเสียพลังกาย 2 แต้ม หากมีคู่ต่อสู้หลายคนให้สู้ทีละคน การหนี (เมื่อทำได้) ทำให้เสียพลังกาย 2 แต้ม"],
+   ["รหัสลับ","รหัสลับคือสิ่งที่คุณรู้และคนที่คุณไว้ใจได้ บางเส้นทางจะเปิดให้เฉพาะผู้ที่มีรหัสลับหรือสิ่งของที่ถูกต้องเท่านั้น"],
+   ["ฉบับนี้","ระบบจะทอยลูกเต๋าและจดบันทึกการผจญภัยให้คุณ และบันทึกความคืบหน้าไว้ในเบราว์เซอร์นี้ ปุ่มย้อนกลับก็เหมือนนิ้วที่คุณสอดคั่นหน้าหนังสือไว้ เรื่องนี้มีฉากจบที่แท้จริงเพียงหนึ่งเดียว และมีหลายเส้นทางที่จบลงในแม่น้ำ"]]}
+};
+Object.assign(T.en,{recentH:"Your games, saved automatically",slotsH:"Save slots",playing:"Playing now",stCloud:"Saved in your Claude account",stLocal:"Saved on this device",stNone:"Not saved: copy your save code",stWait:"Connecting to your Claude account…",latest:n=>"Your latest game is ready: section "+n,looking:"Looking for your saved game…",credit:"Story plot by Adisorn Saovadee",saves:"Saves",saveBtn:"Save · save code",autoT:"Autosave",
+ autoCloud:"Every step is saved automatically, in this browser and in your Claude account. Open the game on your phone or another computer, signed in to the same account, and you carry on where you stopped.",
+ autoLocal:"Every step is saved automatically on this device, even with no internet. No account is needed. Browsers sometimes clear their data, so also keep your save code or a save file: with it you can carry on from any phone or computer.",
+ autoWait:"Looking for your saves in your Claude account…",noStore:"This browser is not keeping data. Copy your save code before you close the page.",
+ slot:n=>"Slot "+n,empty:"Empty",saveHere:"Save here",load:"Load",del:"Delete",sure:"Sure? Click again",
+ codeH:"Save code",codeP:"Copy this code, or write it down, to continue anywhere: another phone, another browser, another language. It keeps your scores, equipment, codewords, your section and the endings you have found.",
+ copy:"Copy",copied:"Copied",copyFail:"Copying was blocked: select the code and copy it by hand.",dl:"Download save file",dlOk:"Save file downloaded",
+ enterH:"Continue from a save code",enterP:"Paste or type a code. Spaces and dashes do not matter; the letters O and I are read as 0 and 1.",
+ loadCode:"Load this code",openFile:"Open a save file",bad:"That code is not valid. Check it for typing mistakes.",nocode:"Start a game and you will get a save code here.",
+ loaded:n=>"Game loaded at section "+n+".",savedSlot:n=>"Saved in slot "+n+".",newer:n=>"Your Claude account has a newer save, from another device, at section "+n+".",useIt:"Load it",keep:"Keep this one",synced:n=>"Your game was brought over from your Claude account: section "+n+".",secN:n=>"Section "+n,offH:"Play offline",offP:"Download the whole game as a single file (about 7 MB). Open it in a web browser on any computer: no internet, no account, and your progress is saved on that computer. You can send the file to friends too.",offB:"Download the offline game",offOk:"Downloaded. Open darkroom-offline.html in your browser.",offFail:"The download was refused or is not available here.",instH:"Install on your phone",offShort:"offline",instP:"Install the game like an app: it opens from your home screen and plays with no internet. Your progress is saved on the phone.",instIOS:"iPhone or iPad: open this page in Safari, tap the Share button, then “Add to Home Screen”.",instAnd:"Android: in Chrome, tap ⋮ then “Install app” (or “Add to Home screen”).",instB:"Install the app",instReady:"Ready to play offline on this device.",instDone:"Installed: you are playing the app, and it works with no internet.",instGo:"To install it on your phone and play offline, open this address on the phone:",instMove:"A game started in the browser does not move into the app by itself: copy its save code and enter it in the app."});
+Object.assign(T.fr,{recentH:"Vos parties, sauvegardées automatiquement",slotsH:"Emplacements",playing:"Partie en cours",stCloud:"Sauvegardé dans votre compte Claude",stLocal:"Sauvegardé sur cet appareil",stNone:"Non sauvegardé : copiez votre code",stWait:"Connexion à votre compte Claude…",latest:n=>"Votre dernière partie est prête : paragraphe "+n,looking:"Recherche de votre partie…",credit:"Intrigue imaginée par Adisorn Saovadee",saves:"Sauvegardes",saveBtn:"Sauvegarder · code",autoT:"Sauvegarde automatique",
+ autoCloud:"Chaque pas est sauvegardé automatiquement, dans ce navigateur et dans votre compte Claude. Ouvrez le jeu sur votre téléphone ou un autre ordinateur, avec le même compte, et vous reprenez là où vous vous êtes arrêté.",
+ autoLocal:"Chaque pas est sauvegardé automatiquement sur cet appareil, même sans internet. Aucun compte n'est nécessaire. Les navigateurs effacent parfois leurs données : gardez aussi votre code ou un fichier de sauvegarde, pour reprendre sur n'importe quel téléphone ou ordinateur.",
+ autoWait:"Recherche de vos sauvegardes dans votre compte Claude…",noStore:"Ce navigateur ne conserve pas les données. Copiez votre code de sauvegarde avant de fermer la page.",
+ slot:n=>"Emplacement "+n,empty:"Vide",saveHere:"Sauvegarder ici",load:"Charger",del:"Effacer",sure:"Sûr ? Cliquez encore",
+ codeH:"Code de sauvegarde",codeP:"Copiez ce code, ou notez-le, pour reprendre n'importe où : un autre téléphone, un autre navigateur, une autre langue. Il garde vos caractéristiques, votre équipement, vos mots-codes, votre paragraphe et les fins découvertes.",
+ copy:"Copier",copied:"Copié",copyFail:"La copie a été bloquée : sélectionnez le code et copiez-le à la main.",dl:"Télécharger le fichier",dlOk:"Fichier de sauvegarde téléchargé",
+ enterH:"Reprendre avec un code",enterP:"Collez ou tapez un code. Les espaces et les tirets ne comptent pas ; les lettres O et I sont lues comme 0 et 1.",
+ loadCode:"Charger ce code",openFile:"Ouvrir un fichier",bad:"Ce code n'est pas valide. Vérifiez les fautes de frappe.",nocode:"Commencez une partie et votre code de sauvegarde apparaîtra ici.",
+ loaded:n=>"Partie chargée au paragraphe "+n+".",savedSlot:n=>"Sauvegardé dans l'emplacement "+n+".",newer:n=>"Votre compte Claude contient une sauvegarde plus récente, faite sur un autre appareil, au paragraphe "+n+".",useIt:"La charger",keep:"Garder celle-ci",synced:n=>"Votre partie a été récupérée depuis votre compte Claude : paragraphe "+n+".",secN:n=>"Paragraphe "+n,offH:"Jouer hors ligne",offP:"Téléchargez le jeu complet en un seul fichier (environ 7 Mo). Ouvrez-le dans un navigateur, sur n'importe quel ordinateur : sans internet, sans compte, et votre progression est sauvegardée sur cet ordinateur. Vous pouvez aussi envoyer le fichier à vos amis.",offB:"Télécharger le jeu hors ligne",offOk:"Téléchargé. Ouvrez darkroom-offline.html dans votre navigateur.",offFail:"Le téléchargement a été refusé ou n'est pas disponible ici.",instH:"Installer sur votre téléphone",offShort:"hors ligne",instP:"Installez le jeu comme une application : il s'ouvre depuis l'écran d'accueil et se joue sans internet. Votre progression est sauvegardée sur le téléphone.",instIOS:"iPhone ou iPad : ouvrez cette page dans Safari, touchez le bouton Partager, puis « Sur l'écran d'accueil ».",instAnd:"Android : dans Chrome, touchez ⋮ puis « Installer l'application » (ou « Ajouter à l'écran d'accueil »).",instB:"Installer l'application",instReady:"Prêt à jouer hors ligne sur cet appareil.",instDone:"Installé : vous jouez dans l'application, et elle fonctionne sans internet.",instGo:"Pour l'installer sur votre téléphone et jouer hors ligne, ouvrez cette adresse sur le téléphone :",instMove:"Une partie commencée dans le navigateur ne passe pas toute seule dans l'application : copiez son code de sauvegarde et entrez-le dans l'application."});
+Object.assign(T.th,{recentH:"เกมของคุณ (บันทึกอัตโนมัติ)",slotsH:"ช่องบันทึกเกม",playing:"กำลังเล่นอยู่",stCloud:"บันทึกไว้ในบัญชี Claude แล้ว",stLocal:"บันทึกไว้ในเครื่องนี้แล้ว",stNone:"ยังไม่ได้บันทึก โปรดคัดลอกรหัสบันทึกเกม",stWait:"กำลังเชื่อมต่อบัญชี Claude…",latest:n=>"เกมล่าสุดของคุณพร้อมเล่นต่อแล้ว ตอน "+n,looking:"กำลังค้นหาเกมที่บันทึกไว้…",credit:"โครงเรื่องโดย Adisorn Saovadee",saves:"บันทึกเกม",saveBtn:"บันทึก · รหัสบันทึก",autoT:"บันทึกอัตโนมัติ",
+ autoCloud:"ทุกก้าวถูกบันทึกโดยอัตโนมัติ ทั้งในเบราว์เซอร์นี้และในบัญชี Claude ของคุณ เปิดเกมบนมือถือหรือคอมพิวเตอร์เครื่องอื่นด้วยบัญชีเดียวกัน ก็เล่นต่อจากจุดเดิมได้ทันที",
+ autoLocal:"ทุกก้าวบันทึกอัตโนมัติไว้ในเครื่องนี้ แม้ไม่มีอินเทอร์เน็ต และไม่ต้องใช้บัญชีใด ๆ แต่บางครั้งเบราว์เซอร์อาจล้างข้อมูลทิ้ง จึงควรเก็บรหัสบันทึกเกมหรือไฟล์บันทึกไว้ด้วย ใช้เล่นต่อบนมือถือหรือคอมพิวเตอร์เครื่องไหนก็ได้",
+ autoWait:"กำลังค้นหาบันทึกเกมในบัญชี Claude ของคุณ…",noStore:"เบราว์เซอร์นี้ไม่เก็บข้อมูลไว้ คัดลอกรหัสบันทึกเกมก่อนปิดหน้านี้",
+ slot:n=>"ช่อง "+n,empty:"ว่าง",saveHere:"บันทึกที่ช่องนี้",load:"โหลด",del:"ลบ",sure:"แน่ใจไหม กดอีกครั้ง",
+ codeH:"รหัสบันทึกเกม",codeP:"คัดลอกหรือจดรหัสนี้ไว้ เพื่อเล่นต่อได้ทุกที่ ไม่ว่าจะเป็นมือถือเครื่องอื่น เบราว์เซอร์อื่น หรือภาษาอื่น รหัสนี้เก็บค่าสถานะ สิ่งของ รหัสลับ ตอนที่คุณอยู่ และฉากจบที่ค้นพบแล้ว",
+ copy:"คัดลอก",copied:"คัดลอกแล้ว",copyFail:"ระบบไม่อนุญาตให้คัดลอก โปรดเลือกรหัสแล้วคัดลอกเอง",dl:"ดาวน์โหลดไฟล์บันทึก",dlOk:"ดาวน์โหลดไฟล์บันทึกแล้ว",
+ enterH:"เล่นต่อด้วยรหัสบันทึกเกม",enterP:"วางหรือพิมพ์รหัส เว้นวรรคหรือขีดกลางได้ตามสะดวก ตัว O และ I จะอ่านเป็นเลข 0 และ 1",
+ loadCode:"โหลดรหัสนี้",openFile:"เปิดไฟล์บันทึก",bad:"รหัสนี้ใช้ไม่ได้ โปรดตรวจดูว่าพิมพ์ผิดหรือไม่",nocode:"เริ่มเกมแล้วรหัสบันทึกเกมจะปรากฏที่นี่",
+ loaded:n=>"โหลดเกมแล้ว อยู่ที่ตอน "+n,savedSlot:n=>"บันทึกไว้ที่ช่อง "+n+" แล้ว",newer:n=>"บัญชี Claude ของคุณมีบันทึกที่ใหม่กว่าจากอุปกรณ์อื่น อยู่ที่ตอน "+n,useIt:"โหลดบันทึกนั้น",keep:"เล่นเกมนี้ต่อ",synced:n=>"ดึงเกมของคุณมาจากบัญชี Claude แล้ว อยู่ที่ตอน "+n,secN:n=>"ตอน "+n,offH:"เล่นแบบออฟไลน์",offP:"ดาวน์โหลดเกมทั้งเล่มเป็นไฟล์เดียว (ราว 7 MB) แล้วเปิดด้วยเว็บเบราว์เซอร์บนคอมพิวเตอร์เครื่องไหนก็ได้ ไม่ต้องต่ออินเทอร์เน็ต ไม่ต้องมีบัญชี ความคืบหน้าจะบันทึกไว้ในเครื่องนั้น และส่งไฟล์ต่อให้เพื่อนได้ด้วย",offB:"ดาวน์โหลดเกมออฟไลน์",offOk:"ดาวน์โหลดแล้ว เปิดไฟล์ darkroom-offline.html ด้วยเบราว์เซอร์",offFail:"ดาวน์โหลดไม่สำเร็จ หรือหน้านี้ไม่รองรับการดาวน์โหลด",instH:"ติดตั้งลงมือถือ",offShort:"ออฟไลน์",instP:"ติดตั้งเกมเหมือนแอป เปิดได้จากหน้าจอโฮม และเล่นได้แม้ไม่มีอินเทอร์เน็ต ความคืบหน้าบันทึกไว้ในมือถือ",instIOS:"iPhone หรือ iPad: เปิดหน้านี้ใน Safari แตะปุ่มแชร์ แล้วเลือก “เพิ่มไปยังหน้าจอโฮม”",instAnd:"Android: ใน Chrome แตะ ⋮ แล้วเลือก “ติดตั้งแอป” (หรือ “เพิ่มลงในหน้าจอหลัก”)",instB:"ติดตั้งแอป",instReady:"พร้อมเล่นแบบออฟไลน์บนเครื่องนี้แล้ว",instDone:"ติดตั้งแล้ว ตอนนี้คุณกำลังเล่นในแอป ซึ่งเล่นได้โดยไม่ต้องต่ออินเทอร์เน็ต",instGo:"หากต้องการติดตั้งลงมือถือและเล่นแบบออฟไลน์ ให้เปิดที่อยู่นี้บนมือถือ:",instMove:"เกมที่เริ่มเล่นในเบราว์เซอร์จะไม่ย้ายเข้าแอปเอง ให้คัดลอกรหัสบันทึกเกมแล้วนำไปใส่ในแอป"});
+const CW={STASH:["STASH","CACHETTE","ที่ซ่อน"],CLOUD:["CLOUD","NUAGE","คลาวด์"],PRINTS:["PRINTS","TIRAGES","ภาพอัด"],RING:["RING","CHEVALIÈRE","แหวนสิงห์"],MALEE:["MALEE","MALEE","มาลี"],PLOY:["PLOY","PLOY","พลอย"],SOMPONG:["SOMPONG","SOMPONG","สมพงษ์"],NIDA:["NIDA","NIDA","นิดา"],DAO:["DAO","DAO","ดาว"],TOEY:["TOEY","TOEY","เตย"],WITNESS:["WITNESS","TÉMOIN","พยาน"],CLAIRE:["CLAIRE","CLAIRE","แคลร์"],VERIFIED:["VERIFIED","AUTHENTIFIÉ","พิสูจน์แล้ว"],CONFESSION:["CONFESSION","AVEUX","คำสารภาพ"],TRACKED:["TRACKED","BALISE","ถูกติดตาม"],BANK:["BANK","BANK","แบงก์"],SAFE:["SAFE","EN LIEU SÛR","ฝากไว้แล้ว"]};
+const IT={camera:["Your camera","Votre appareil photo","กล้องของคุณ"],phone:["Your smartphone","Votre smartphone","สมาร์ตโฟนของคุณ"],burner:["Burner phone","Téléphone jetable","มือถือใช้แล้วทิ้ง"],laptop:["Laptop","Ordinateur portable","แล็ปท็อป"],card_a:["Memory card A (gala originals)","Carte mémoire A (originaux du gala)","การ์ดหน่วยความจำ A (ไฟล์ต้นฉบับ)"],card_b:["Memory card B (the twin copy)","Carte mémoire B (la copie jumelle)","การ์ดหน่วยความจำ B (สำเนาคู่แฝด)"],usb_copy:["USB stick with copies of the files","Clé USB avec la copie des fichiers","แฟลชไดรฟ์สำเนาไฟล์"],flash:["Flashgun","Flash cobra","แฟลชหัวค้อน"],hairpin:["Malee's golden lotus hairpin","L'épingle au lotus d'or de Malee","ปิ่นปักผมดอกบัวทองของมาลี"],nida_card:["Captain Nida's card","La carte de la capitaine Nida","นามบัตรของ ร.ต.อ.หญิงนิดา"],locker_key:["Locker key no. 117","Clé de consigne n° 117","กุญแจล็อกเกอร์หมายเลข 117"],ledger:["Malee's ledger (notebook + USB)","Le registre de Malee (carnet + clé USB)","สมุดบัญชีลับของมาลี (สมุด + แฟลชไดรฟ์)"],footage:["Fern's drone footage","Les rushes du drone de Fern","ฟุตเทจโดรนของเฟิร์น"],mask:["Cap and face mask","Casquette et masque","หมวกแก๊ปกับหน้ากากอนามัย"]};
+const LI={en:0,fr:1,th:2};
+const START_ITEMS=["camera","phone","laptop","card_a","card_b","flash"];
+const KEY="darkroom.v1",EKEY="darkroom.endings",LKEY="darkroom.lang";
+const app=document.getElementById("app"),over=document.getElementById("over");
+const store={get(k){try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+let lang=store.get(LKEY)||((navigator.language||"en").slice(0,2)==="fr"?"fr":(navigator.language||"").slice(0,2)==="th"?"th":"en");
+if(!T[lang])lang="en";
+const DATA={};
+let ART={};
+let S=null,view="cover",bookPage=0,drawer=false;
+const L=()=>T[lang];
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const frT=s=>lang!=="fr"?s:String(s).replace(/ ([:;!?»])/g," $1").replace(/« /g,"« ").replace(/([^\s  \d])([!?;])(?=\s|$)/g,"$1 $2");
+const cwName=c=>CW[c]?CW[c][LI[lang]]:c;
+const itName=i=>IT[i]?IT[i][LI[lang]]:i;
+const md=s=>esc(frT(s)).replace(/\*\*(.+?)\*\*/g,"<b>$1</b>").replace(/\*(.+?)\*/g,"<i>$1</i>").replace(/\{([A-Z]+)\}/g,(m,c)=>CW[c]?"<span class=cw>"+esc(cwName(c))+"</span>":m);
+const statName=s=>s==="money"?L().money:L()[s];
+const d6=()=>1+Math.floor(Math.random()*6);
+const fmt=n=>Number(n).toLocaleString(lang==="fr"?"fr-FR":lang==="th"?"th-TH-u-nu-latn":"en-US");
+
+async function loadLang(l){
+  if(DATA[l])return DATA[l];
+  app.innerHTML='<div class="load"><b>'+esc(T[l].title)+'</b><span id="prog">'+esc(T[l].loading)+'</span></div>';
+  const r=await fetch("data/"+l+".json");
+  if(!r.ok)throw new Error("HTTP "+r.status);
+  let txt;
+  if(r.body&&r.body.getReader){
+    const rd=r.body.getReader(),parts=[];let got=0;const pg=document.getElementById("prog");
+    for(;;){const {done,value}=await rd.read();if(done)break;parts.push(value);got+=value.length;if(pg)pg.textContent=T[l].loading+" "+Math.round(got/1024)+" KB";}
+    const all=new Uint8Array(got);let o=0;for(const p of parts){all.set(p,o);o+=p.length;}
+    txt=new TextDecoder("utf-8").decode(all);
+  }else txt=await r.text();
+  DATA[l]=JSON.parse(txt);
+  return DATA[l];
+}
+const D=()=>DATA[lang];
+const sec=n=>D().sections[String(n)];
+
+/* ---------- state ---------- */
+function fresh(){
+  const n=d6()+6,st=d6()+d6()+12,lu=d6()+6;
+  return {n0:n,s0:st,l0:lu,nerve:n,stamina:st,luck:lu,heat:0,money:1500,items:START_ITEMS.slice(),codes:[],cur:0,hist:[],vis:[],chips:[],act:null,dead:false};
+}
+function snap(){const c=Object.assign({},S);delete c.hist;return JSON.stringify(c);}
+function save(keepT){if(S){if(!keepT||!S.t)S.t=Date.now();if(!S.run)S.run=newRun();store.set(KEY,S);keepRun();if(cloud!=="on"&&localOK)mark("local");cloudQueue();}}
+function evalc(c){
+  switch(c.t){
+    case "item":return S.items.includes(c.id);
+    case "noitem":return !S.items.includes(c.id);
+    case "code":return S.codes.includes(c.id);
+    case "nocode":return !S.codes.includes(c.id);
+    case "stat":return cmp(S[c.s],c.op,c.v);
+    case "any":return c.c.some(evalc);
+    case "count":return cmp(c.c.filter(evalc).length,c.op,c.v);
+  }return true;
+}
+function cmp(a,op,b){return op===">="?a>=b:op==="<="?a<=b:op===">"?a>b:op==="<"?a<b:a===b;}
+function apply(fx,chips){
+  for(const e of fx||[]){
+    if(e.if&&!evalc(e.if))continue;
+    if(e.t==="stat"){
+      const k=e.s,max={nerve:S.n0,stamina:S.s0,luck:S.l0}[k];
+      let v=S[k]+e.v;if(max!==undefined)v=Math.min(v,max);if(k!=="stamina")v=Math.max(0,v);
+      const real=v-S[k];S[k]=v;
+      if(real!==0||e.v!==0)chips.push({c:(k==="heat"?real>0:real<0)?"bad":"good",t:(e.v>0?"+":"−")+Math.abs(k==="money"?e.v:real||e.v)+" "+(k==="money"?L().baht:statName(k)),k:k});
+    }else if(e.t==="gain"){if(!S.items.includes(e.id)){S.items.push(e.id);chips.push({c:"good",t:L().gained+": "+itName(e.id)});}}
+    else if(e.t==="lose"){if(S.items.includes(e.id)){S.items=S.items.filter(x=>x!==e.id);chips.push({c:"bad",t:L().lost+": "+itName(e.id)});}}
+    else if(e.t==="code"){if(!S.codes.includes(e.id)){S.codes.push(e.id);chips.push({c:"good",t:L().cwg+": "+cwName(e.id)});}}
+    else if(e.t==="uncode"){if(S.codes.includes(e.id)){S.codes=S.codes.filter(x=>x!==e.id);chips.push({c:"bad",t:L().cwl+": "+cwName(e.id)});}}
+  }
+}
+function go(n,fx){
+  if(S.cur)S.hist.push(snap());
+  if(S.hist.length>250)S.hist.shift();
+  const chips=[];
+  apply(fx,chips);
+  S.cur=n;S.fight=null;S.rl=null;
+  if(!S.vis.includes(n))S.vis.push(n);
+  const s=sec(n);
+  apply(s.fx,chips);
+  S.chips=chips;
+  S.dead=S.stamina<=0;
+  if(s.end)recordEnd(n,s.end.k);
+  save();show("play");window.scrollTo({top:0});
+}
+function undo(){
+  if(!S||!S.hist.length)return;
+  const h=S.hist,prev=JSON.parse(h.pop());S=Object.assign(prev,{hist:h});save();over.innerHTML="";show("play");
+}
+function recordEnd(n,k){const e=store.get(EKEY)||{};if(e[n]===k)return;e[n]=k;store.set(EKEY,e);cloudEnds();}
+
+/* ---------- views ---------- */
+function setNav(){
+  const L0=L();
+  document.getElementById("nav").innerHTML=[["cover",L0.cover],["play",L0.play],["saves",L0.saves],["book",L0.book],["rules",L0.rules]].map(([v,t])=>'<button type="button" data-v="'+v+'" aria-current="'+(view===v)+'">'+esc(t)+'</button>').join("");
+  document.getElementById("brand").textContent=lang==="th"?"ห้องมืด":lang==="fr"?"CHAMBRE NOIRE":"DARKROOM";
+  document.querySelectorAll("#langs button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.l===lang));
+  document.documentElement.lang=lang;document.title=L0.title;
+}
+function show(v){
+  view=v;setNav();over.innerHTML="";
+  if(v==="cover")return cover();
+  if(v==="rules")return rules();
+  if(v==="saves")return saves();
+  if(v==="book")return book();
+  if(v==="create")return create();
+  if(v==="prologue")return prologue();
+  if(v==="play"){if(!S||!S.cur){return S&&S.n0&&!S.cur?prologue():(S=null,create());}return play();}
+}
+function cover(){
+  const L0=L(),saved=S&&S.cur;
+  const ends=store.get(EKEY)||{};const keys=Object.keys(ends).map(Number).sort((a,b)=>a-b);
+  app.innerHTML='<div class="wrap"><section class="cv-head"><div><h1 class="cv-title">'+esc(L0.title)+'</h1><p class="cv-sub">'+esc(frT(L0.sub))+'</p><p class="cv-tag">'+esc(frT(L0.tag))+'</p><p class="cv-credit">'+esc(L0.credit)+'</p></div>'+
+  '<div class="cv-ctl"><button class="btn main" id="bNew" type="button">'+esc(L0.newg)+'<small>1 → 400</small></button>'+
+  (saved?'<button class="btn" id="bCont" type="button">'+esc(L0.cont)+'<small>'+esc(L0.contsec)+' '+S.cur+'</small></button>':cloud==="wait"?'<button class="btn" type="button" disabled>'+esc(L0.looking)+'</button>':'')+
+  '<button class="btn" id="bSaves" type="button">'+esc(L0.saves)+'<small>'+esc(L0.codeH)+'</small></button>'+((SW_OK||APP_URL)&&!IN_APP&&!OFFLINE?'<button class="btn" id="bInst" type="button">'+esc(L0.instH)+'<small>'+esc(L0.offShort)+'</small></button>':'')+'<button class="btn" id="bBook" type="button">'+esc(L0.book)+'<small>400</small></button><button class="btn" id="bRules" type="button">'+esc(L0.rules)+'</button></div></section>'+
+  '<div class="cv-pic" aria-hidden="true">'+(ART.cover?'<img src="'+esc(ART.cover)+'" alt="">':coverSVG())+'</div>'+
+  '<section class="cv-foot"><p class="blurb">'+frT(L0.blurb)+'</p><div class="found"><h3>'+esc(L0.found)+' · '+keys.length+'</h3>'+
+  (keys.length?'<ul>'+keys.map(k=>{const s=sec(k);const t=s&&s.end?s.end.title:"";return '<li class="'+(ends[k]==="victory"?"v":ends[k]==="death"?"d":"")+'">'+k+' · '+esc(frT(t))+'</li>'}).join("")+'</ul>':'<p class="empty">'+esc(frT(L0.nofound))+'</p>')+'</div></section></div>';
+  document.getElementById("bNew").onclick=()=>{S=null;show("create");};
+  if(saved)document.getElementById("bCont").onclick=()=>show("play");
+  document.getElementById("bBook").onclick=()=>show("book");
+  document.getElementById("bSaves").onclick=()=>show("saves");
+  if(document.getElementById("bInst"))document.getElementById("bInst").onclick=()=>{show("saves");setTimeout(()=>{const h=[...app.querySelectorAll("h3")].find(x=>x.textContent===L().instH);if(h)h.scrollIntoView({block:"start"});},50);};
+  document.getElementById("bRules").onclick=()=>show("rules");
+}
+function dieHTML(v,roll){const on={1:[4],2:[0,8],3:[0,4,8],4:[0,2,6,8],5:[0,2,4,6,8],6:[0,2,3,5,6,8]}[v]||[];let h='<div class="die'+(roll?' roll':'')+'" aria-label="'+v+'">';for(let i=0;i<9;i++)h+='<i class="'+(on.includes(i)?"on":"")+'"></i>';return h+'</div>';}
+let pend=null;
+function create(){
+  const L0=L();
+  if(!pend)pend=fresh();
+  const p=pend;
+  app.innerHTML='<div class="mid"><h1>'+esc(L0.create)+'</h1><div class="paper"><p>'+esc(frT(L0.createp))+'</p><div class="roll3">'+
+   [["nerve",p.n0,"1d6 + 6"],["stamina",p.s0,"2d6 + 12"],["luck",p.l0,"1d6 + 6"]].map(([k,v,f])=>'<div><b>'+v+'</b><span>'+esc(L0[k])+'</span><small>'+f+'</small></div>').join("")+
+   '</div><p>'+esc(L0.heat)+' 0 · '+esc(L0.money)+' '+fmt(1500)+' '+esc(L0.baht)+'</p><p class="empty" style="color:#5d544e">'+START_ITEMS.map(itName).map(esc).join(" · ")+'</p>'+
+   '<button class="go alt" id="rr" type="button">'+esc(L0.reroll)+'</button><button class="go" id="ok" type="button">'+esc(L0.prologueBtn)+'</button></div></div>';
+  document.getElementById("rr").onclick=()=>{pend=fresh();create();document.querySelectorAll(".roll3 b").forEach(b=>{b.animate&&b.animate([{opacity:0,transform:"translateY(-8px)"},{opacity:1,transform:"none"}],{duration:300})});};
+  document.getElementById("ok").onclick=()=>{S=pend;pend=null;save();show("prologue");};
+}
+function prologue(){
+  const L0=L(),pr=D().prologue||[];
+  app.innerHTML='<div class="mid"><h1>'+esc(L0.prologue)+'</h1><article class="paper">'+pr.map((p,i)=>'<p class="'+(i?"":"drop")+'">'+md(p)+'</p>').join("")+
+   '<button class="go" id="s1" type="button">'+esc(L0.start)+'</button></article></div>';
+  window.scrollTo({top:0});
+  document.getElementById("s1").onclick=()=>{if(!S||!S.n0){S=fresh();}S.cur=0;S.hist=[];go(1,[]);};
+}
+function condTxt(c){
+  const L0=L();
+  switch(c.t){case "item":return itName(c.id);case "noitem":return L0.without+" "+itName(c.id);case "code":return cwName(c.id);case "nocode":return L0.without+" "+cwName(c.id);
+   case "stat":return (c.s==="money"?L0.money:statName(c.s))+" "+c.op.replace(">=","≥").replace("<=","≤")+" "+c.v;
+   case "any":return c.c.map(condTxt).join(" / ");case "count":return L0.of(c.v)+" "+c.c.map(condTxt).join(", ");}
+  return "";
+}
+function canTake(ch){
+  if(ch.if&&!ch.if.every(evalc))return false;
+  for(const e of ch.fx||[])if(e.t==="stat"&&e.s==="money"&&e.v<0&&S.money+e.v<0)return false;
+  return true;
+}
+function play(){
+  const L0=L(),s=sec(S.cur);
+  if(!s){app.innerHTML='<div class="load">?</div>';return;}
+  const actT=D().acts[s.a]||"";
+  let h='<div class="wrap play"><article class="paper" id="pg"><div class="run"><span>'+esc(L0.act)+' '+["","I","II","III","IV","V","VI","VII","VIII"][s.a]+' · '+esc(frT(actT))+'</span><span>'+esc(L0.title)+'</span></div>'+
+   (ART[S.cur]?'<figure class="ill"><img src="'+esc(ART[S.cur])+'" alt="" decoding="async"></figure>':'')+'<div class="secno"><b>'+S.cur+'</b><span>'+(S.cur===1?"23:47":"")+'</span></div>'+
+   '<div class="chips">'+(S.chips||[]).map(c=>'<span class="chip '+c.c+'">'+esc(c.t)+'</span>').join("")+'</div>'+
+   s.p.map(p=>'<p>'+md(p)+'</p>').join("");
+  if(S.dead)h+=endBlock("death",L0.zero,true);
+  else if(s.end)h+=endBlock(s.end.k,s.end.title,false);
+  else if(s.ch)h+='<ul class="choices">'+s.ch.map((c,i)=>{const ok=canTake(c);return '<li><button class="ch" type="button" data-i="'+i+'"'+(ok?"":" disabled")+'><span>'+md(c.t)+(ok?"":'<span class="req">'+esc(L0.req)+': '+esc((c.if||[]).map(condTxt).join(" · ")||"—")+'</span>')+'</span><span class="n">'+c.to+'</span></button></li>'}).join("")+'</ul>';
+  else if(s.test)h+=testBlock(s.test);
+  else if(s.roll)h+=rollBlock(s.roll);
+  else if(s.combat)h+=fightBlock(s.combat);
+  if(!S.dead&&!s.end)h+='<div class="tools"><button type="button" id="tSave">'+esc(L0.saveBtn)+'</button><button type="button" id="tUndo"'+(S.hist.length?"":" disabled")+'>↶ '+esc(L0.undo)+'</button><button type="button" id="tNew">'+esc(L0.restart)+'</button></div>';
+  h+='</article>'+sheetHTML()+'</div>'+
+   '<div class="mbar"><span>'+esc(L0.stamina)+'<b>'+S.stamina+'</b></span><span>'+esc(L0.luck)+'<b>'+S.luck+'</b></span><span>'+esc(L0.heat)+'<b>'+S.heat+'</b></span><button type="button" id="mSheet">'+esc(L0.sheet)+'</button></div>';
+  app.innerHTML=h;
+  bindPlay(s);
+}
+function endBlock(k,title,zero){
+  const L0=L();
+  return '<div class="end"><span class="stamp '+(k==="victory"?"v":k==="ending"?"p":"")+'">'+esc(k==="death"?L0.death:k==="victory"?L0.victory:L0.partial)+'</span><h3>'+esc(frT(title))+'</h3>'+(k==="death"?'<p style="font-style:italic;margin:0">'+esc(frT(L0.endline))+'</p>':'')+
+   '<div class="acts"><button class="go" type="button" id="eUndo"'+(S.hist.length?"":" disabled")+'>↶ '+esc(L0.undo)+'</button><button class="go alt" type="button" id="eNew">'+esc(L0.restart)+'</button><button class="go alt" type="button" id="eCov">'+esc(L0.tocover)+'</button></div></div>';
+}
+function testBlock(t){
+  const L0=L(),k=t.k,val=S[k],r=S.rl;
+  let h='<div class="box"><h4>'+esc(k==="nerve"?L0.testN:L0.testL)+(t.mod?esc(L0.modp(t.mod)):"")+'</h4><p>'+esc(frT(L0.rule2(statName(k),r?r.v:val)))+'</p>';
+  if(!r)h+='<button class="go" type="button" id="doTest">'+esc(L0.rollb)+'</button>';
+  else h+='<div class="dice">'+dieHTML(r.d[0],r.fresh)+dieHTML(r.d[1],r.fresh)+'<span class="res '+(r.ok?"ok":"ko")+'">'+r.tot+(t.mod?" ("+(t.mod>0?"+":"−")+Math.abs(t.mod)+")":"")+' · '+esc(k==="luck"?(r.ok?L0.lucky:L0.unlucky):(r.ok?L0.ok:L0.ko))+'</span></div><button class="go" type="button" id="goT">'+esc(L0.go(r.ok?t.ok:t.ko))+'</button>';
+  return h+'</div>';
+}
+function rollBlock(rl){
+  const L0=L(),r=S.rl;
+  let h='<div class="box"><h4>'+esc(rl.d===1?L0.roll1:L0.roll2)+'</h4><p>'+rl.o.map(o=>esc(L0.bt.rr(o[0],o[1]))+' → '+o[2]).join(" · ")+'</p>';
+  if(!r)h+='<button class="go" type="button" id="doRoll">'+esc(L0.rollb)+'</button>';
+  else{const o=rl.o.find(o=>r.tot>=o[0]&&r.tot<=o[1]);h+='<div class="dice">'+r.d.map(v=>dieHTML(v,r.fresh)).join("")+'<span class="res">'+esc(L0.rolled(r.tot))+'</span></div><button class="go" type="button" id="goR" data-to="'+o[2]+'">'+esc(L0.go(o[2]))+'</button>';}
+  return h+'</div>';
+}
+function fightBlock(c){
+  const L0=L();
+  if(!S.fight)S.fight={en:c.en.map(e=>({n:e[0],k:e[1],s:e[2]})),i:0,r:0,w:0,log:[],done:null};
+  const F=S.fight;
+  let h='<div class="box"><h4>'+esc(L0.fight)+'</h4>';
+  const notes=[];if(c.rounds)notes.push(L0.needr(c.rounds));if(c.flee)notes.push(L0.fleeafter(c.flee[0]));
+  if(notes.length)h+='<p>'+esc(frT(notes.join(" ")))+'</p>';
+  h+='<div class="foes"><div class="foe"><b>'+esc(L0.you)+'</b><span>'+esc(L0.nerve)+' '+S.nerve+'</span><span>'+esc(L0.stamina)+' '+Math.max(0,S.stamina)+'</span></div>'+
+   F.en.map((e,i)=>'<div class="foe '+(i===F.i&&!F.done?"cur":"")+(e.s<=0?" dn":"")+'"><b>'+esc(frT(e.n))+'</b><span>'+esc(L0.nerve)+' '+e.k+'</span><span>'+esc(L0.stamina)+' '+Math.max(0,e.s)+'</span></div>').join("")+'</div>';
+  if(F.log.length)h+='<div class="log" id="flog">'+F.log.map(l=>'<div class="'+l[0]+'">'+esc(l[1])+'</div>').join("")+'</div>';
+  if(!F.done){h+='<button class="go" type="button" id="doAtt">'+esc(L0.att)+'</button>';if(c.flee&&F.r>=c.flee[0])h+='<button class="go alt" type="button" id="doFlee">'+esc(L0.flee)+' → '+c.flee[1]+'</button>';}
+  else if(F.done==="win")h+='<p class="res ok">'+esc(L0.fwin)+'</p><button class="go" type="button" id="goF" data-to="'+c.win+'">'+esc(L0.go(c.win))+'</button>';
+  else if(F.done==="lose"&&c.lose)h+='<p class="res ko">'+esc(L0.flose)+'</p><button class="go" type="button" id="goF" data-to="'+c.lose+'">'+esc(L0.go(c.lose))+'</button>';
+  return h+'</div>';
+}
+function attack(c){
+  const L0=L(),F=S.fight,e=F.en[F.i];
+  const a=d6()+d6()+S.nerve,b=d6()+d6()+e.k;F.r++;
+  let line=L0.as(a,b)+" — ";
+  if(a>b){e.s-=2;F.w++;F.log.push(["w",line+L0.rw(frT(e.n))]);}
+  else if(b>a){S.stamina-=2;F.log.push(["l",line+L0.rl]);}
+  else F.log.push(["",line+L0.rt]);
+  if(e.s<=0){if(F.i<F.en.length-1)F.i++;else F.done="win";}
+  if(c.rounds&&F.w>=c.rounds)F.done="win";
+  if(S.stamina<=0){if(c.lose){F.done="lose";S.stamina=Math.max(S.stamina,1);}else S.dead=true;}
+  save();play();const lg=document.getElementById("flog");if(lg)lg.scrollTop=lg.scrollHeight;
+}
+function bindPlay(s){
+  const L0=L();
+  document.querySelectorAll(".ch").forEach(b=>b.onclick=()=>{const c=s.ch[+b.dataset.i];if(canTake(c))go(c.to,c.fx);});
+  const q=id=>document.getElementById(id);
+  if(q("tUndo"))q("tUndo").onclick=undo;
+  if(q("tSave"))q("tSave").onclick=()=>show("saves");
+  if(q("eUndo"))q("eUndo").onclick=undo;
+  const restart=()=>{S=null;pend=null;show("create");};
+  if(q("tNew"))q("tNew").onclick=restart;if(q("eNew"))q("eNew").onclick=restart;if(q("eCov"))q("eCov").onclick=()=>show("cover");
+  if(q("doTest"))q("doTest").onclick=()=>{const t=s.test,d=[d6(),d6()],tot=d[0]+d[1]+(t.mod||0),v=S[t.k];S.rl={d:d,tot:d[0]+d[1],v:v,ok:tot<=v,fresh:true};if(t.k==="luck")S.luck=Math.max(0,S.luck-1);save();play();S.rl.fresh=false;};
+  if(q("goT"))q("goT").onclick=()=>go(S.rl.ok?s.test.ok:s.test.ko,[]);
+  if(q("doRoll"))q("doRoll").onclick=()=>{const d=s.roll.d===1?[d6()]:[d6(),d6()];S.rl={d:d,tot:d.reduce((a,b)=>a+b,0),fresh:true};save();play();S.rl.fresh=false;};
+  if(q("goR"))q("goR").onclick=e=>go(+e.currentTarget.dataset.to,[]);
+  if(q("doAtt"))q("doAtt").onclick=()=>attack(s.combat);
+  if(q("doFlee"))q("doFlee").onclick=()=>{S.stamina-=2;if(S.stamina<=0){S.dead=true;save();play();}else go(s.combat.flee[1],[]);};
+  if(q("goF"))q("goF").onclick=e=>go(+e.currentTarget.dataset.to,[]);
+  if(q("mSheet"))q("mSheet").onclick=()=>{drawer=!drawer;q("sheet").classList.toggle("open",drawer);};
+}
+function sheetHTML(){
+  const L0=L(),hl=S.heat<=2?0:S.heat<=5?1:S.heat<=8?2:3;
+  return '<aside class="sheet'+(drawer?" open":"")+'" id="sheet"><h2>'+esc(L0.sheet)+'</h2><div class="stats">'+
+   [["nerve",S.nerve,S.n0],["stamina",Math.max(0,S.stamina),S.s0],["luck",S.luck,S.l0]].map(([k,v,m])=>'<div class="st"><b>'+v+'<small>/'+m+'</small></b><span>'+esc(L0[k])+'</span></div>').join("")+
+   '</div><div class="heat"><div class="hl"><span>'+esc(L0.heat)+' '+S.heat+'</span><b>'+esc(L0.heatL[hl])+'</b></div><div class="hbar">'+Array.from({length:12},(_,i)=>'<i class="'+(i<S.heat?"on"+(i>=6?" hot":""):"")+'"></i>').join("")+'</div></div>'+
+   '<div class="row"><span>'+esc(L0.money)+'</span><b>'+fmt(S.money)+' '+esc(L0.baht)+'</b></div>'+
+   '<div class="row"><span>'+esc(L0.visited)+'</span><b>'+(S.vis.length+(S.vb||0))+' / 400</b></div>'+'<p class="stat" id="svStat">'+statHTML()+'</p>'+
+   '<h3>'+esc(L0.items)+'</h3>'+(S.items.length?'<ul class="items">'+S.items.map(i=>'<li>'+esc(itName(i))+'</li>').join("")+'</ul>':'<p class="empty">'+esc(L0.none)+'</p>')+
+   '<h3>'+esc(L0.codes)+'</h3>'+(S.codes.length?'<ul class="codes">'+S.codes.map(c=>'<li class="'+(c==="TRACKED"?"neg":"")+'">'+esc(cwName(c))+'</li>').join("")+'</ul>':'<p class="empty">'+esc(L0.none)+'</p>')+'</aside>';
+}
+function rules(){
+  const L0=L();
+  app.innerHTML='<div class="mid"><h1>'+esc(L0.rules)+'</h1><article class="paper rules">'+L0.rulesH.map(([a,b])=>'<h3>'+esc(a)+'</h3><p>'+esc(frT(b))+'</p>').join("")+
+   '<h3>'+esc(L0.codes)+'</h3><p>'+Object.keys(CW).map(c=>'<span class=cw>'+esc(cwName(c))+'</span>').join(" ")+'</p>'+
+   '<button class="go" type="button" id="rNew">'+esc(L0.newg)+'</button></article></div>';
+  document.getElementById("rNew").onclick=()=>{S=S&&S.cur?S:null;show(S?"play":"create");};
+}
+function bookIns(n,s){
+  const L0=L(),B=L0.bt,a=x=>'<a href="#b-'+x+'" data-j="'+x+'">'+x+'</a>';
+  if(s.end)return '<p class="fin">'+esc(s.end.k==="death"?L0.death:s.end.k==="victory"?L0.victory:L0.partial)+' — '+esc(frT(s.end.title))+'</p>';
+  if(s.ch)return s.ch.map(c=>'<p class="ins">'+L0.turn(md(c.t),c.to).replace(/<b class=n2>(\d+)<\/b>/,(m,x)=>a(x))+'</p>').join("");
+  if(s.test){const t=s.test;return '<p class="ins"><b>'+esc(t.k==="nerve"?B.nerve:B.luck)+'</b>'+(t.mod?esc(L0.modp(t.mod)):"")+'</p><p class="ins">'+L0.turn(esc(t.k==="nerve"?B.ok:B.lk),t.ok).replace(/<b class=n2>(\d+)<\/b>/,(m,x)=>a(x))+'</p><p class="ins">'+L0.turn(esc(t.k==="nerve"?B.ko:B.ul),t.ko).replace(/<b class=n2>(\d+)<\/b>/,(m,x)=>a(x))+'</p>';}
+  if(s.roll)return '<p class="ins"><b>'+esc(s.roll.d===1?B.r1:B.r2)+'</b></p>'+s.roll.o.map(o=>'<p class="ins">'+L0.turn(esc(B.rr(o[0],o[1])),o[2]).replace(/<b class=n2>(\d+)<\/b>/,(m,x)=>a(x))+'</p>').join("");
+  if(s.combat){const c=s.combat;let h='<table class="ftable">'+c.en.map(e=>'<tr><td>'+esc(frT(e[0]))+'</td><td>'+esc(L0.nerve)+' '+e[1]+'</td><td>'+esc(L0.stamina)+' '+e[2]+'</td></tr>').join("")+'</table>';
+   if(c.rounds)h+='<p class="ins">'+esc(frT(B.rounds(c.rounds)))+'</p>';
+   if(c.flee)h+='<p class="ins">'+L0.turn(esc(frT(B.flee(c.flee[0]))),c.flee[1]).replace(/<b class=n2>(\d+)<\/b>/,(m,x)=>a(x))+'</p>';
+   h+='<p class="ins">'+L0.turn(esc(B.win),c.win).replace(/<b class=n2>(\d+)<\/b>/,(m,x)=>a(x))+'</p>';
+   if(c.lose)h+='<p class="ins">'+L0.turn(esc(B.lose),c.lose).replace(/<b class=n2>(\d+)<\/b>/,(m,x)=>a(x))+'</p>';
+   return h;}
+  return "";
+}
+const PER=20;
+function book(target){
+  const L0=L(),pages=Math.ceil(400/PER);
+  if(target)bookPage=Math.ceil(target/PER);
+  let h='<div class="mid"><h1>'+esc(L0.title)+'</h1><div class="bookbar"><button type="button" id="bp">‹ '+esc(L0.prev)+'</button><button type="button" id="bn">'+esc(L0.next)+' ›</button><label for="bj" style="font-size:15px;color:var(--mut)">'+esc(L0.goto)+'</label><input id="bj" type="number" min="1" max="400" inputmode="numeric"><span class="pg">'+esc(bookPage===0?L0.frontm:L0.page((bookPage-1)*PER+1,bookPage*PER))+'</span></div><article class="paper">';
+  if(bookPage===0){
+    h+='<div class="rules">'+L0.rulesH.map(([a,b])=>'<h3>'+esc(a)+'</h3><p>'+esc(frT(b))+'</p>').join("")+'</div><h3 style="font:800 34px/1 var(--disp);margin:30px 0 12px;text-align:center">'+esc(L0.prologue)+'</h3>'+(D().prologue||[]).map((p,i)=>'<p class="'+(i?"":"drop")+'">'+md(p)+'</p>').join("");
+  }else{
+    for(let n=(bookPage-1)*PER+1;n<=Math.min(400,bookPage*PER);n++){const s=sec(n);if(!s)continue;h+='<section class="bsec'+(n===target?" hl":"")+'" id="b-'+n+'"><h2>'+n+'</h2>'+(ART[n]?'<figure class="ill"><img src="'+esc(ART[n])+'" alt="" loading="lazy"></figure>':'')+s.p.map(p=>'<p>'+md(p)+'</p>').join("")+bookIns(n,s)+'</section>';}
+  }
+  h+='</article><div class="bookbar" style="margin-top:16px"><button type="button" id="bp2">‹ '+esc(L0.prev)+'</button><button type="button" id="bn2">'+esc(L0.next)+' ›</button></div></div>';
+  app.innerHTML=h;
+  const mv=d=>{bookPage=Math.max(0,Math.min(pages,bookPage+d));book();window.scrollTo({top:0});};
+  ["bp","bp2"].forEach(i=>document.getElementById(i).onclick=()=>mv(-1));
+  ["bn","bn2"].forEach(i=>document.getElementById(i).onclick=()=>mv(1));
+  const bj=document.getElementById("bj");
+  bj.onkeydown=e=>{if(e.key==="Enter"){const n=+bj.value;if(n>=1&&n<=400)jump(n);}};
+  app.querySelectorAll("a[data-j]").forEach(a=>a.onclick=e=>{e.preventDefault();jump(+a.dataset.j);});
+  if(target){const el=document.getElementById("b-"+target);if(el)el.scrollIntoView({block:"start"});}
+}
+function jump(n){book(n);}
+
+/* ---------- cover picture ---------- */
+function coverSVG(){
+  let s=20251010;const R=()=>(s=s*16807%2147483647)/2147483647;
+  const sky='<rect width="560" height="380" fill="url(#sky)"/>';
+  let city="";for(let x=-10;x<560;){const w=16+R()*34,hh=50+R()*130;city+='<rect x="'+x.toFixed(1)+'" y="'+(255-hh).toFixed(1)+'" width="'+w.toFixed(1)+'" height="'+hh.toFixed(1)+'" fill="#111720"/>';for(let wy=255-hh+8;wy<248;wy+=9)for(let wx=x+4;wx<x+w-4;wx+=7)if(R()<.22)city+='<rect x="'+wx.toFixed(1)+'" y="'+wy.toFixed(1)+'" width="2.4" height="3.4" fill="#f1c86b" opacity="'+(.3+R()*.5).toFixed(2)+'"/>';x+=w+1+R()*3;}
+  const hotel='<rect x="372" y="40" width="108" height="215" fill="#151c27"/><rect x="372" y="40" width="108" height="6" fill="#222c3a"/>'+Array.from({length:18},(_,i)=>'<rect x="380" y="'+(52+i*11)+'" width="92" height="3" fill="#f6d68a" opacity="'+(i%3?0.18:0.45)+'"/>').join("")+'<rect x="300" y="196" width="180" height="5" fill="#2a3442"/><rect x="331" y="183" width="5" height="13" fill="#eef0f2"/><circle cx="333.5" cy="180" r="3" fill="#d8c7b4"/>';
+  const burst=(cx,cy,r,col,n)=>{let g='<g class="fw">';for(let i=0;i<n;i++){const a=i/n*Math.PI*2,x1=cx+Math.cos(a)*r*.22,y1=cy+Math.sin(a)*r*.22,x2=cx+Math.cos(a)*r,y2=cy+Math.sin(a)*r;g+='<line x1="'+x1.toFixed(1)+'" y1="'+y1.toFixed(1)+'" x2="'+x2.toFixed(1)+'" y2="'+y2.toFixed(1)+'" stroke="'+col+'" stroke-width="1.4" opacity=".85"/><circle cx="'+x2.toFixed(1)+'" cy="'+y2.toFixed(1)+'" r="1.6" fill="'+col+'"/>';}return g+'</g>';};
+  const fw=burst(170,92,72,"#7ff0b8",26)+burst(292,58,48,"#ffffff",20)+burst(96,150,40,"#7ff0b8",16);
+  let refl="";for(let i=0;i<60;i++){const x=40+R()*320,y=262+R()*110;refl+='<rect x="'+x.toFixed(1)+'" y="'+y.toFixed(1)+'" width="'+(6+R()*26).toFixed(1)+'" height="1.4" fill="'+(R()<.5?"#7ff0b8":"#ffffff")+'" opacity="'+(.12+R()*.35).toFixed(2)+'"/>';}
+  const river='<rect y="255" width="560" height="125" fill="url(#riv)"/>'+refl;
+  const pier='<polygon points="20,300 236,300 256,316 6,316" fill="#08090b"/><rect x="20" y="296" width="216" height="3" fill="#1d232c"/>'+[30,70,110,150,190,228].map(x=>'<rect x="'+x+'" y="316" width="4" height="28" fill="#08090b"/>').join("");
+  const fig=(v)=>v===0?'<g><path d="M128 280 l-6 18 h12 z" fill="#3ccf8c"/><circle cx="128" cy="276" r="3.4" fill="#e3cdb6"/></g>':v===1?'<g><rect x="108" y="274" width="11" height="24" rx="3" fill="#0b0c0e" stroke="#3a4450" stroke-width=".8"/><circle cx="113.5" cy="270" r="4.4" fill="#2c2f35"/><path d="M127 282 l-6 16 h12 z" fill="#3ccf8c"/><circle cx="127" cy="278" r="3.4" fill="#e3cdb6"/><rect x="134" y="276" width="10" height="22" rx="3" fill="#121418" stroke="#3a4450" stroke-width=".8"/><circle cx="139" cy="272" r="4" fill="#2c2f35"/><circle cx="131" cy="279" r="1.3" fill="#f2c14e"/></g>':'<g><rect x="108" y="274" width="11" height="24" rx="3" fill="#0b0c0e"/><circle cx="113.5" cy="270" r="4.4" fill="#2c2f35"/><path d="M118 296 q8 -6 16 0 z" fill="#3ccf8c"/><rect x="134" y="276" width="10" height="22" rx="3" fill="#121418"/><circle cx="139" cy="272" r="4" fill="#2c2f35"/></g>';
+  const drone='<g><rect x="470" y="22" width="16" height="4" rx="2" fill="#20262e"/><circle cx="468" cy="22" r="1.8" fill="#ff4a3d"/><circle cx="488" cy="22" r="1.8" fill="#7ff0b8"/></g>';
+  let rain="";for(let i=0;i<130;i++){const x=R()*1100-50,y=R()*640,l=14+R()*24;rain+='<line x1="'+x.toFixed(1)+'" y1="'+y.toFixed(1)+'" x2="'+(x-l*.28).toFixed(1)+'" y2="'+(y+l).toFixed(1)+'" stroke="#c9d6e3" stroke-width="1" opacity="'+(.06+R()*.12).toFixed(2)+'"/>';}
+  const frame=(x,v,num,extra)=>'<g transform="translate('+x+',120)"><g clip-path="url(#fc)">'+sky+city+hotel+fw+river+pier+fig(v)+(extra||"")+'</g><rect width="560" height="380" fill="none" stroke="#000" stroke-width="2"/></g><text x="'+(x+18)+'" y="108" fill="#e5532f" font-family="Special Elite,monospace" font-size="15" opacity=".85">▸ '+num+'   DARKROOM 400</text>';
+  let spro="";for(let x=6;x<1000;x+=34)spro+='<rect x="'+x+'" y="74" width="18" height="13" rx="3" fill="#2e2421"/><rect x="'+x+'" y="513" width="18" height="13" rx="3" fill="#2e2421"/>';
+  const lx=652,ly=392,lr=112,zoom='<g clip-path="url(#lc)"><rect x="'+(lx-lr)+'" y="'+(ly-lr)+'" width="'+lr*2+'" height="'+lr*2+'" fill="#0a1017"/><circle cx="'+(lx-30)+'" cy="'+(ly-120)+'" r="120" fill="#7ff0b8" opacity=".13"/><rect x="'+(lx-lr)+'" y="'+(ly+70)+'" width="'+lr*2+'" height="60" fill="#04060a"/>'+
+   (()=>{const P=(pts)=>pts.map(q=>(lx+q[0])+","+(ly+q[1])).join(" "),rim='stroke="#7ff0b8" stroke-width="2.2" stroke-opacity=".75"';
+    return '<path d="M'+P([[-118,112],[-112,-2]])+' Q'+P([[-100,-22],[-60,-24]])+' Q'+P([[-24,-22],[-18,4]])+' L'+P([[-10,112]])+' Z" fill="#0c0f13" '+rim+'/>'+
+     '<circle cx="'+(lx-60)+'" cy="'+(ly-50)+'" r="21" fill="#151a20" '+rim+'/><path d="M'+P([[-70,-58],[-56,-53]])+'" stroke="#d9b9a0" stroke-width="2.4" stroke-linecap="round"/>'+
+     '<path d="M'+P([[-24,0]])+' Q'+P([[-6,10],[6,4]])+'" stroke="#0c0f13" stroke-width="15" stroke-linecap="round" fill="none"/>'+
+     '<path d="M'+P([[2,-14],[26,-14],[50,112],[-24,112]])+' Z" fill="#35c98a"/><path d="M'+P([[8,-8],[0,60]])+'" stroke="#b8f7d8" stroke-width="3" opacity=".55"/>'+
+     '<circle cx="'+(lx+14)+'" cy="'+(ly-34)+'" r="15" fill="#e6cfb7"/><path d="M'+P([[-2,-38]])+' Q'+P([[10,-58],[30,-40]])+' Q'+P([[20,-46],[6,-36]])+' Z" fill="#17120f"/><circle cx="'+(lx+26)+'" cy="'+(ly-47)+'" r="4.5" fill="#f2c14e"/>'+
+     '<path d="M'+P([[118,112],[112,-6]])+' Q'+P([[104,-26],[70,-28]])+' Q'+P([[44,-24],[40,0]])+' L'+P([[34,112]])+' Z" fill="#11141a" '+rim+'/>'+
+     '<circle cx="'+(lx+76)+'" cy="'+(ly-52)+'" r="20" fill="#1a1f27" '+rim+'/>'+
+     '<path d="M'+P([[50,-2]])+' Q'+P([[40,-24],[30,-30]])+'" stroke="#11141a" stroke-width="14" stroke-linecap="round" fill="none"/>'+
+     '<rect x="'+(lx+6)+'" y="'+(ly-42)+'" width="26" height="15" rx="4" fill="#f4f1ea" transform="rotate(-12 '+(lx+19)+' '+(ly-34)+')"/>'+
+     '<circle cx="'+(lx+34)+'" cy="'+(ly-24)+'" r="5.5" fill="#f2c14e" stroke="#7a5a12" stroke-width="1.2"/><circle cx="'+(lx+32.5)+'" cy="'+(ly-25.5)+'" r="1.6" fill="#fff"/>';})()+
+   '</g><circle cx="'+lx+'" cy="'+ly+'" r="'+lr+'" fill="url(#glass)"/><circle cx="'+lx+'" cy="'+ly+'" r="'+(lr+7)+'" fill="none" stroke="url(#rim)" stroke-width="14"/><rect x="'+(lx+lr-6)+'" y="'+(ly+lr-26)+'" width="30" height="150" rx="10" transform="rotate(-42 '+(lx+lr+9)+' '+(ly+lr-26)+')" fill="#1b1412" stroke="#3a2c28" stroke-width="2"/>';
+  return '<svg viewBox="0 56 1000 488" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#05070b"/><stop offset="1" stop-color="#1a2331"/></linearGradient><linearGradient id="riv" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0d131b"/><stop offset="1" stop-color="#05070a"/></linearGradient><radialGradient id="vig" cx=".5" cy=".45" r=".75"><stop offset=".5" stop-color="#d8342a" stop-opacity="0"/><stop offset="1" stop-color="#d8342a" stop-opacity=".32"/></radialGradient><radialGradient id="glass" cx=".35" cy=".3" r=".8"><stop offset="0" stop-color="#ffffff" stop-opacity=".16"/><stop offset=".5" stop-color="#ffffff" stop-opacity=".03"/><stop offset="1" stop-color="#000" stop-opacity=".25"/></radialGradient><linearGradient id="rim" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#e7e1d8"/><stop offset=".5" stop-color="#7d746b"/><stop offset="1" stop-color="#2c2522"/></linearGradient><clipPath id="fc"><rect width="560" height="380"/></clipPath><clipPath id="lc"><circle cx="'+lx+'" cy="'+ly+'" r="'+lr+'"/></clipPath></defs>'+
+   '<rect width="1000" height="640" fill="#0b0706"/><rect y="62" width="1000" height="476" fill="#0a0807"/>'+spro+
+   frame(-372,0,1188)+frame(220,1,1189,drone)+frame(812,2,1190)+
+   '<text x="240" y="528" fill="#e5532f" font-family="Special Elite,monospace" font-size="15" opacity=".8">23:47:31</text>'+
+   zoom+rain+'<rect width="1000" height="640" fill="url(#vig)"/></svg>';
+}
+
+/* ---------- saves: slots, save codes, cloud sync ---------- */
+/* ITK / CWK order is part of the save-code format: only ever append. */
+const ITK=Object.keys(IT),CWK=Object.keys(CW),A32="0123456789ABCDEFGHJKMNPQRSTVWXYZ",SKEY="darkroom.slots";
+let endList=null;
+const ENDS=()=>endList||(endList=Object.keys(D().sections).map(Number).filter(n=>D().sections[n].end).sort((a,b)=>a-b));
+const localOK=(()=>{try{localStorage.setItem("darkroom.t","1");localStorage.removeItem("darkroom.t");return true}catch(e){return false}})();
+function pack(st){const c=Object.assign({},st);c.hist=(st.hist||[]).slice(-25);return JSON.stringify(c);}
+function unpack(s){try{const o=JSON.parse(s);return o&&o.n0?Object.assign({hist:[],vis:[],chips:[],items:[],codes:[]},o):null}catch(e){return null}}
+function toCode(st){
+  const b=new Uint8Array(27),cl=(v,m)=>Math.max(0,Math.min(m,Math.round(v||0)));
+  b[0]=1;b[1]=(cl(st.n0-6,15)<<4)|cl(st.l0-6,15);b[2]=cl(st.s0,255);b[3]=cl(st.nerve,255);b[4]=cl(st.stamina,255);b[5]=cl(st.luck,255);b[6]=cl(st.heat,255);
+  const m=cl(st.money,65535),c=cl(st.cur,65535),v=cl(st.vis.length+(st.vb||0),65535);
+  b[7]=m>>8;b[8]=m&255;b[9]=c>>8;b[10]=c&255;b[16]=v>>8;b[17]=v&255;
+  let im=0,cm=0;ITK.forEach((k,i)=>{if(st.items.includes(k))im|=1<<i});CWK.forEach((k,i)=>{if(st.codes.includes(k))cm|=1<<i});
+  b[11]=im>>8;b[12]=im&255;b[13]=(cm>>16)&255;b[14]=(cm>>8)&255;b[15]=cm&255;
+  let fl=st.dead?1:0;const r=st.rl;
+  if(r&&r.d&&!st.fight){fl|=(typeof r.ok==="boolean"?1:2)<<1;if(r.ok)fl|=8;b[19]=(r.d[0]||0)|((r.d[1]||0)<<3);}
+  b[18]=fl;
+  const e=store.get(EKEY)||{};ENDS().slice(0,48).forEach((n,i)=>{if(e[n])b[20+(i>>3)]|=1<<(i&7)});
+  let ck=7;for(let i=0;i<26;i++)ck=(ck*31+b[i])&255;b[26]=ck;
+  let bits=0,val=0,out="";
+  for(const x of b){val=(val<<8)|x;bits+=8;while(bits>=5){out+=A32[(val>>(bits-5))&31];bits-=5;}val&=(1<<bits)-1;}
+  if(bits)out+=A32[(val<<(5-bits))&31];
+  return "DR-"+out.match(/.{1,4}/g).join("-");
+}
+function fromCode(str){
+  let s=String(str||"").toUpperCase().replace(/[^0-9A-Z]/g,"");
+  if(s.length===46&&s.slice(0,2)==="DR")s=s.slice(2);
+  s=s.replace(/O/g,"0").replace(/[IL]/g,"1");
+  if(s.length!==44||/[^0-9A-HJKMNP-TV-Z]/.test(s))return null;
+  const b=new Uint8Array(27);let bits=0,val=0,j=0;
+  for(const ch of s){val=(val<<5)|A32.indexOf(ch);bits+=5;if(bits>=8){if(j<27)b[j++]=(val>>(bits-8))&255;bits-=8;val&=(1<<bits)-1;}}
+  let ck=7;for(let i=0;i<26;i++)ck=(ck*31+b[i])&255;
+  if(b[0]!==1||ck!==b[26])return null;
+  const cur=b[9]*256+b[10],sc=sec(cur);if(!sc)return null;
+  const im=b[11]*256+b[12],cm=(b[13]<<16)|(b[14]<<8)|b[15],vc=b[16]*256+b[17];
+  const st={n0:(b[1]>>4)+6,l0:(b[1]&15)+6,s0:b[2],nerve:b[3],stamina:b[4],luck:b[5],heat:b[6],money:b[7]*256+b[8],cur:cur,
+    items:ITK.filter((k,i)=>(im>>i)&1),codes:CWK.filter((k,i)=>(cm>>i)&1),hist:[],vis:[cur],vb:Math.max(0,vc-1),chips:[],act:null,dead:!!(b[18]&1),fight:null,rl:null};
+  const ty=(b[18]>>1)&3,d=[b[19]&7,(b[19]>>3)&7].filter(x=>x);
+  if(ty===1&&sc.test&&d.length)st.rl={d:d,tot:d[0]+(d[1]||0),v:st[sc.test.k],ok:!!(b[18]&8),fresh:false};
+  if(ty===2&&sc.roll&&d.length)st.rl={d:d,tot:d.reduce((a,x)=>a+x,0),fresh:false};
+  const e=store.get(EKEY)||{};let more=false;
+  ENDS().slice(0,48).forEach((n,i)=>{if((b[20+(i>>3)]>>(i&7))&1&&!e[n]){e[n]=sec(n).end.k;more=true;}});
+  if(more){store.set(EKEY,e);cloudEnds();}
+  return st;
+}
+/* Every game ("run") keeps its own autosave, so starting or loading a game never wipes another.
+   Copies: this browser (localStorage) + the player's Claude account (db, private per user). Newest copy wins. */
+const RKEY="darkroom.runs",MAXR=8;
+const newRun=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+let RUNS=store.get(RKEY)||{},SL=store.get(SKEY)||{};
+function pruneRuns(){const ids=Object.keys(RUNS).sort((a,b)=>RUNS[b].t-RUNS[a].t);ids.slice(MAXR).forEach(id=>delete RUNS[id]);return ids.slice(MAXR);}
+function keepRun(){if(!S)return;if(!S.run)S.run=newRun();RUNS[S.run]={s:pack(S),t:S.t||Date.now(),cur:S.cur||0};const gone=pruneRuns();store.set(RKEY,RUNS);if(cloud==="on")gone.forEach(id=>col().doc("run_"+id).delete().catch(()=>{}));}
+const putSlot=(i,v)=>{if(v)SL[i]=v;else delete SL[i];store.set(SKEY,SL);if(cloud==="on")col().doc("slot"+i).set(v?{s:v.s,t:v.t,cur:v.cur}:{s:"",t:Date.now(),cur:0}).catch(()=>{});};
+/* status shown on the sheet and the saves page */
+let lastOK=0,lastWhere="";
+function mark(where){lastOK=Date.now();lastWhere=where;const el=document.getElementById("svStat");if(el)el.innerHTML=statHTML();}
+function statHTML(){
+  const L0=L(),when=lastOK||(localOK&&S&&S.t)||0,tm=when?new Date(when).toLocaleTimeString(lang==="fr"?"fr-FR":lang==="th"?"th-TH-u-nu-latn":"en-GB",{hour:"2-digit",minute:"2-digit"}):"";
+  if(!S||!S.cur)return "";
+  if(lastWhere==="cloud")return '<span class="st ok">● '+esc(L0.stCloud)+(tm?' · '+tm:'')+'</span>';
+  if(cloud==="wait")return '<span class="st">● '+esc(L0.stWait)+'</span>';
+  if(localOK&&(lastWhere==="local"||(S&&S.t)))return '<span class="st ok">● '+esc(L0.stLocal)+(tm?' · '+tm:'')+'</span>';
+  return '<span class="st bad">● '+esc(L0.stNone)+'</span>';
+}
+/* installable app (iPhone, Android, computer): service worker caches the whole game */
+const APP_URL="";
+const IN_APP=(window.matchMedia&&matchMedia("(display-mode: standalone)").matches)||navigator.standalone===true;
+let SW_OK=false,instEvt=null;
+window.addEventListener("beforeinstallprompt",e=>{e.preventDefault();instEvt=e;if(view==="saves")saves();});
+window.addEventListener("appinstalled",()=>{instEvt=null;if(view==="saves")saves();});
+function swInit(){
+  if(OFFLINE||!("serviceWorker" in navigator))return;
+  try{navigator.serviceWorker.register("sw.js").then(()=>{SW_OK=true;if(navigator.storage&&navigator.storage.persist)navigator.storage.persist().catch(()=>{});if(view==="saves")saves();else if(view==="cover")cover();}).catch(()=>{});}catch(e){}
+}
+function instHTML(){
+  const L0=L();if(OFFLINE)return "";
+  if(IN_APP)return '<h3>'+esc(L0.instH)+'</h3><p class="note">'+esc(frT(L0.instDone))+'</p><p class="note" id="instRdy"></p>';
+  if(SW_OK)return '<h3>'+esc(L0.instH)+'</h3><p class="note">'+esc(frT(L0.instP))+'</p>'+(instEvt?'<div class="sbs"><button type="button" class="sb" id="instB">'+esc(L0.instB)+'</button></div>':'')+
+    '<p class="note">'+esc(frT(L0.instIOS))+'</p><p class="note">'+esc(frT(L0.instAnd))+'</p><p class="note">'+esc(frT(L0.instMove))+'</p><p class="note" id="instRdy"></p>';
+  if(APP_URL)return '<h3>'+esc(L0.instH)+'</h3><p class="note">'+esc(frT(L0.instGo))+'</p><p class="note"><a href="'+esc(APP_URL)+'" target="_blank" rel="noopener">'+esc(APP_URL)+'</a></p>';
+  return "";
+}
+function instWire(){
+  const b=document.getElementById("instB");if(b)b.onclick=async()=>{if(!instEvt)return;instEvt.prompt();try{await instEvt.userChoice;}catch(e){}instEvt=null;saves();};
+  const r=document.getElementById("instRdy");if(r&&window.caches)caches.match("data/th.json").then(x=>{if(x&&r.isConnected)r.innerHTML='<span class="st ok">● '+esc(L().instReady)+'</span>';}).catch(()=>{});
+}
+/* saves stay on the player's own device: no account, works offline */
+let cloud="off";const cloudQueue=()=>{},cloudEnds=()=>{},cloudPush=()=>{};let pushT=null;
+const OFFLINE=!!document.getElementById("d-en");
+async function dlFile(name,data,type){
+  if(OFFLINE||!window.claude||!window.claude.use){const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([data],{type:type||"text/plain"}));a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove();},4000);return true;}
+  const d=await window.claude.use("downloads").catch(()=>null);if(!d)throw new Error("no downloads");
+  await d.save({filename:name,data:data});return true;
+}
+function refreshViews(){if(view==="cover")cover();else if(view==="saves")saves();else{const el=document.getElementById("svStat");if(el)el.innerHTML=statHTML();}}
+function askNewer(cs){
+  const L0=L(),t=document.getElementById("toast");
+  t.innerHTML='<span>'+esc(L0.newer(cs.cur))+'</span><button type="button" id="nwY">'+esc(L0.useIt)+'</button><button type="button" id="nwN" class="alt">'+esc(L0.keep)+'</button>';
+  t.className="toast on";
+  document.getElementById("nwY").onclick=()=>{t.className="toast";S=cs;save(true);show("play");};
+  document.getElementById("nwN").onclick=()=>{t.className="toast";};
+}
+let toastT=null;
+function toast(msg){const t=document.getElementById("toast");t.textContent=msg;t.className="toast on";clearTimeout(toastT);toastT=setTimeout(()=>{t.className="toast"},4200);}
+/* load a state; fork=true gives it a new game id so it never overwrites the game it came from */
+function useState(st,msg,fork){S=st;if(fork||!S.run)S.run=newRun();pend=null;drawer=false;save();show("play");toast(msg);}
+/* two-step confirm on a button */
+function arm(btn,fn,need){btn.onclick=()=>{if(!need()||btn.dataset.armed){fn();return;}btn.dataset.armed="1";const o=btn.textContent;btn.textContent=L().sure;btn.classList.add("warn");setTimeout(()=>{if(btn.isConnected){delete btn.dataset.armed;btn.textContent=o;btn.classList.remove("warn");}},4000);};}
+function slotMeta(v){
+  const st=v&&unpack(v.s);if(!st)return null;const L0=L(),s=sec(st.cur);
+  const d=new Date(v.t),dt=d.toLocaleString(lang==="fr"?"fr-FR":lang==="th"?"th-TH-u-nu-latn":"en-GB",{day:"numeric",month:"short",hour:"2-digit",minute:"2-digit"});
+  return {st:st,line:L0.secN(st.cur)+(s?" · "+L0.act+" "+["","I","II","III","IV","V","VI","VII","VIII"][s.a]:"")+" · "+L0.stamina+" "+Math.max(0,st.stamina)+(st.dead?" †":"")+" · "+dt};
+}
+function saves(){
+  const L0=L(),inGame=!!(S&&S.cur),code=inGame?toCode(S):"";
+  const runIds=Object.keys(RUNS).sort((a,b)=>RUNS[b].t-RUNS[a].t);
+  let h='<div class="mid"><h1>'+esc(L0.saves)+'</h1><article class="paper sv">'+
+   '<p class="stat" id="svStat">'+statHTML()+'</p>'+
+   '<p class="note">'+esc(frT(cloud==="on"?L0.autoCloud:cloud==="wait"?L0.autoWait:L0.autoLocal))+'</p>'+(!localOK&&cloud!=="on"?'<p class="note warnp">'+esc(frT(L0.noStore))+'</p>':'')+
+   '<h3>'+esc(L0.recentH)+'</h3>';
+  if(!runIds.length)h+='<p class="note"><i>'+esc(L0.empty)+'</i></p>';
+  runIds.forEach(id=>{const m=slotMeta(RUNS[id]);if(!m)return;const now=inGame&&S.run===id;
+    h+='<div class="slot'+(now?' cur':'')+'"><div><b>'+esc(now?L0.playing:L0.secN(m.st.cur))+'</b><span>'+esc(m.line)+'</span></div><div class="sbs">'+
+     (now?'<button type="button" class="sb" id="svCont">'+esc(L0.cont)+'</button>':'<button type="button" class="sb" data-run="'+esc(id)+'">'+esc(L0.load)+'</button>')+'</div></div>';});
+  h+='<h3>'+esc(L0.slotsH)+'</h3>';
+  for(let i=1;i<=3;i++){const m=slotMeta(SL[i]);
+    h+='<div class="slot"><div><b>'+esc(L0.slot(i))+'</b><span>'+esc(m?m.line:L0.empty)+'</span></div><div class="sbs">'+
+     (inGame?'<button type="button" class="sb" data-save="'+i+'">'+esc(L0.saveHere)+'</button>':'')+
+     (m?'<button type="button" class="sb" data-load="'+i+'">'+esc(L0.load)+'</button><button type="button" class="sb alt" data-del="'+i+'">'+esc(L0.del)+'</button>':'')+'</div></div>';}
+  h+='<h3>'+esc(L0.codeH)+'</h3><p class="note">'+esc(frT(L0.codeP))+'</p>'+
+   (inGame?'<div class="code" id="svCode" tabindex="0">'+esc(code)+'</div><div class="sbs"><button type="button" class="sb" id="svCopy">'+esc(L0.copy)+'</button><button type="button" class="sb alt" id="svDl" hidden>'+esc(L0.dl)+'</button></div><p class="note" id="svMsg" aria-live="polite"></p>':'<p class="note"><i>'+esc(frT(L0.nocode))+'</i></p>')+
+   instHTML()+(OFFLINE||IN_APP?'':'<h3>'+esc(L0.offH)+'</h3><p class="note">'+esc(frT(L0.offP))+'</p><div class="sbs"><button type="button" class="sb" id="svOff">'+esc(L0.offB)+'</button></div><p class="note" id="svOffMsg" aria-live="polite"></p>')+
+   '<h3>'+esc(L0.enterH)+'</h3><p class="note">'+esc(frT(L0.enterP))+'</p>'+
+   '<textarea id="svIn" rows="2" spellcheck="false" autocomplete="off" autocapitalize="characters" placeholder="DR-XXXX-XXXX-…"></textarea>'+
+   '<div class="sbs"><button type="button" class="sb" id="svLoad">'+esc(L0.loadCode)+'</button><label class="sb alt file">'+esc(L0.openFile)+'<input type="file" id="svFile" accept=".txt,text/plain"></label></div><p class="note warnp" id="svErr" aria-live="polite"></p>'+
+   '</article></div>';
+  app.innerHTML=h;
+  const q=id=>document.getElementById(id),need=()=>inGame;
+  if(q("svCont"))q("svCont").onclick=()=>show("play");
+  app.querySelectorAll("[data-run]").forEach(b=>{const id=b.dataset.run;b.onclick=()=>{const m=slotMeta(RUNS[id]);if(m){m.st.run=m.st.run||id;useState(m.st,L().loaded(m.st.cur),false);}};});
+  app.querySelectorAll("[data-save]").forEach(b=>{const i=+b.dataset.save;arm(b,()=>{S.t=Date.now();putSlot(i,{s:pack(S),t:S.t,cur:S.cur});saves();toast(L().savedSlot(i));},()=>!!SL[i]);});
+  app.querySelectorAll("[data-load]").forEach(b=>{const i=+b.dataset.load;b.onclick=()=>{const m=slotMeta(SL[i]);if(m)useState(m.st,L().loaded(m.st.cur),true);};});
+  app.querySelectorAll("[data-del]").forEach(b=>{const i=+b.dataset.del;arm(b,()=>{putSlot(i,null);saves();},()=>true);});
+  if(q("svCopy"))q("svCopy").onclick=async()=>{try{await navigator.clipboard.writeText(code);q("svMsg").textContent=L().copied;}catch(e){q("svMsg").textContent=L().copyFail;const r=document.createRange();r.selectNodeContents(q("svCode"));const sl=getSelection();sl.removeAllRanges();sl.addRange(r);}};
+  if(q("svDl")){q("svDl").hidden=false;q("svDl").onclick=async()=>{try{await dlFile("darkroom-save.txt","DARKROOM / CHAMBRE NOIRE / ห้องมืด\n"+code+"\n");q("svMsg").textContent=L().dlOk;}catch(e){q("svMsg").textContent=L().offFail;}};}
+  instWire();
+  if(q("svOff"))q("svOff").onclick=async()=>{const b=q("svOff"),m=q("svOffMsg");b.disabled=true;m.textContent=L().loading;
+    try{const r=await fetch("darkroom-offline.html");if(!r.ok)throw 0;const t=await r.text();await dlFile("darkroom-offline.html",t,"text/html");m.textContent=L().offOk;}catch(e){m.textContent=L().offFail;}b.disabled=false;};
+  const tryLoad=txt=>{const m=String(txt).match(/DR[-\s]*[0-9A-Z][0-9A-Z\s-]{40,}/i);const st=fromCode(m?m[0]:txt);if(!st){q("svErr").textContent=L().bad;return;}useState(st,L().loaded(st.cur),true);};
+  q("svLoad").onclick=()=>tryLoad(q("svIn").value);
+  q("svFile").onchange=e=>{const f=e.target.files[0];if(!f)return;f.text().then(tryLoad).catch(()=>{q("svErr").textContent=L().bad;});};
+}
+document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="hidden"&&S){save(true);if(cloud==="on"){clearTimeout(pushT);cloudPush();}}});
+window.addEventListener("pagehide",()=>{if(S)store.set(KEY,S);});
+
+if(/^(localhost|127\.0\.0\.1)$/.test(location.hostname))window.__dr={wipe:()=>{S=null;RUNS={};SL={};localStorage.clear();}};
+/* ---------- boot ---------- */
+document.getElementById("brand").onclick=()=>show("cover");
+document.getElementById("nav").onclick=e=>{const b=e.target.closest("button");if(!b)return;const v=b.dataset.v;if(v==="play")show(S&&S.cur?"play":"create");else show(v);};
+document.getElementById("langs").onclick=async e=>{const b=e.target.closest("button");if(!b||b.dataset.l===lang)return;const keep=view;lang=b.dataset.l;store.set(LKEY,lang);try{await loadLang(lang);}catch(err){app.innerHTML='<div class="load">'+esc(String(err))+'</div>';return;}show(keep);};
+function start(hot){
+  const saved=(hot&&hot.S)||store.get(KEY);
+  if(saved&&saved.n0){S=Object.assign({hist:[],vis:[],chips:[],items:[],codes:[]},saved);if(!S.run)S.run=newRun();if(!RUNS[S.run]&&S.cur)keepRun();}
+  const art=fetch("data/art.json").then(r=>r.ok?r.json():{}).then(a=>{ART=a||{};}).catch(()=>{});
+  Promise.all([loadLang(lang),art]).then(()=>{show("cover");swInit();}).catch(err=>{app.innerHTML='<div class="load"><b>!</b>'+esc(String(err))+'</div>';});
+}
+if(window.claude&&window.claude.hot&&window.claude.hot.snapshot)window.claude.hot.snapshot(()=>({S:S}));
+if(window.claude&&window.claude.hot&&window.claude.hot.ready)window.claude.hot.ready(start);else start((window.claude&&window.claude.hot&&window.claude.hot.data)||{});
+}
+</script>
+</body>
+</html>
