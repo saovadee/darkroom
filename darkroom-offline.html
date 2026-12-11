@@ -773,7 +773,7 @@ function statHTML(){
   return '<span class="st bad">● '+esc(L0.stNone)+'</span>';
 }
 /* installable app (iPhone, Android, computer): service worker caches the whole game */
-const APP_URL="";
+const APP_URL="https://saovadee.github.io/darkroom/";
 const IN_APP=(window.matchMedia&&matchMedia("(display-mode: standalone)").matches)||navigator.standalone===true;
 let SW_OK=false,instEvt=null;
 window.addEventListener("beforeinstallprompt",e=>{e.preventDefault();instEvt=e;if(view==="saves")saves();});
